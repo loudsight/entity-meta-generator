@@ -12,6 +12,7 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <auto-service.version>1.0.1</auto-service.version>
     </properties>
 
     <groupId>com.loudsight.meta</groupId>
