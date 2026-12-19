@@ -33,42 +33,55 @@ public final class TypeMapper extends ElementKindVisitor8<TypeMapper, Void> {
         return visitTypeAsClass(e, null);
     }
 
-    // An if/else chain rather than a switch: the old statement switch tripped Error Prone's
-    // StatementSwitchToExpressionSwitch, and the arrow form it suggests needs a `default -> { }`
-    // (ElementKind has many more constants than the three handled here), which PMD then reports
-    // as an empty block. Every other element kind is ignored, exactly as `default: break;` was.
+    // A switch on ElementKind: the arrow form avoids StatementSwitchToExpressionSwitch, and the
+    // default arm delegates to a named no-op so PMD sees no empty block. Every other element kind
+    // is ignored, exactly as `default: break;` was.
     private void analyzeElement(Element e) {
-        ElementKind kind = e.getKind();
-        if (kind == ElementKind.CONSTRUCTOR) {
-            ConstructorDescriptor constructorDescriptor = new ConstructorDescriptor(
-                    this.classDescriptor.getClassName());
-            for (Modifier m : e.getModifiers()) {
-                constructorDescriptor.addModifier(m.name());
-            }
-            ExecutableElement constructorElement = (ExecutableElement) e;
-            for (VariableElement parameter : constructorElement.getParameters()) {
-                constructorDescriptor.addArgument(parameter.getSimpleName().toString(),
-                        parameter.asType().toString());
-            }
-            this.classDescriptor.addConstructor(constructorDescriptor);
-        } else if (kind == ElementKind.FIELD) {
-            String modifier = e.getModifiers().toString();
-            String name = e.getSimpleName().toString();
-            String type = e.asType().toString();
-            this.classDescriptor.addAttribute(new AttributeDescriptor(name, type, modifier));
-        } else if (kind == ElementKind.METHOD) {
-            String methodName = e.getSimpleName().toString();
-            String methodReturnType = ((ExecutableElement) e).getReturnType().toString();
-            MethodDescriptor methodDescriptor = new MethodDescriptor(methodName, methodReturnType);
-            for (Modifier m : e.getModifiers()) {
-                methodDescriptor.addModifier(m.name());
-            }
-            for (Element enclosed : e.getEnclosedElements()) {
-                methodDescriptor.addArgument(enclosed.getSimpleName().toString(),
-                        enclosed.getKind().name());
-            }
-            this.classDescriptor.addMethod(methodDescriptor);
+        switch (e.getKind()) {
+            case CONSTRUCTOR -> analyzeConstructor(e);
+            case FIELD -> analyzeField(e);
+            case METHOD -> analyzeMethod(e);
+            default -> ignoreElement();
         }
+    }
+
+    private void ignoreElement() {
+        // other element kinds carry no descriptor data
+    }
+
+    private void analyzeConstructor(Element e) {
+        ConstructorDescriptor constructorDescriptor = new ConstructorDescriptor(
+                this.classDescriptor.getClassName());
+        for (Modifier m : e.getModifiers()) {
+            constructorDescriptor.addModifier(m.name());
+        }
+        ExecutableElement constructorElement = (ExecutableElement) e;
+        for (VariableElement parameter : constructorElement.getParameters()) {
+            constructorDescriptor.addArgument(parameter.getSimpleName().toString(),
+                    parameter.asType().toString());
+        }
+        this.classDescriptor.addConstructor(constructorDescriptor);
+    }
+
+    private void analyzeField(Element e) {
+        String modifier = e.getModifiers().toString();
+        String name = e.getSimpleName().toString();
+        String type = e.asType().toString();
+        this.classDescriptor.addAttribute(new AttributeDescriptor(name, type, modifier));
+    }
+
+    private void analyzeMethod(Element e) {
+        String methodName = e.getSimpleName().toString();
+        String methodReturnType = ((ExecutableElement) e).getReturnType().toString();
+        MethodDescriptor methodDescriptor = new MethodDescriptor(methodName, methodReturnType);
+        for (Modifier m : e.getModifiers()) {
+            methodDescriptor.addModifier(m.name());
+        }
+        for (Element enclosed : e.getEnclosedElements()) {
+            methodDescriptor.addArgument(enclosed.getSimpleName().toString(),
+                    enclosed.getKind().name());
+        }
+        this.classDescriptor.addMethod(methodDescriptor);
     }
 
     public ClassDescriptor getClassDescriptor() {
