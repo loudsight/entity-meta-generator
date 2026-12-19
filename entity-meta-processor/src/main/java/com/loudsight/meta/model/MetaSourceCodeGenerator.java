@@ -294,20 +294,20 @@ public class MetaSourceCodeGenerator {
     }
 
         private static TypeName typeNameWithWildcards(TypeMirror typeMirror) {
-            if (typeMirror instanceof DeclaredType declaredType) {
-                var rawType = ClassName.get((TypeElement) declaredType.asElement());
-                var typeArguments = declaredType.getTypeArguments().stream()
-                        .map(MetaSourceCodeGenerator::typeNameWithWildcards)
-                        .toArray(TypeName[]::new);
-                return typeArguments.length == 0
-                        ? rawType
-                        : ParameterizedTypeName.get(rawType, typeArguments);
-            } else if (typeMirror instanceof ArrayType arrayType) {
-                return ArrayTypeName.of(typeNameWithWildcards(arrayType.getComponentType()));
-            } else if (typeMirror instanceof TypeVariable) {
-                return WildcardTypeName.subtypeOf(Object.class);
-            }
-            return TypeName.get(typeMirror);
+            return switch (typeMirror) {
+                case DeclaredType declaredType -> {
+                    var rawType = ClassName.get((TypeElement) declaredType.asElement());
+                    var typeArguments = declaredType.getTypeArguments().stream()
+                            .map(MetaSourceCodeGenerator::typeNameWithWildcards)
+                            .toArray(TypeName[]::new);
+                    yield typeArguments.length == 0
+                            ? rawType
+                            : ParameterizedTypeName.get(rawType, typeArguments);
+                }
+                case ArrayType arrayType -> ArrayTypeName.of(typeNameWithWildcards(arrayType.getComponentType()));
+                case TypeVariable ignored -> WildcardTypeName.subtypeOf(Object.class);
+                default -> TypeName.get(typeMirror);
+            };
         }
 
         public static boolean isGeneric(TypeMirror typeMirror) {
