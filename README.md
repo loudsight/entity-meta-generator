@@ -146,6 +146,30 @@ After compiling your code, the annotation processor generates a class (e.g., `Pe
 
 This basic example is not exhaustive, but, demonstrates simple uses of each of the methods defined in the `Meta<T>` interface to access metadata and perform various operations on the generated `PersonMeta` class.
 
+## Interfaces
+
+An interface annotated `@Introspect(clazz = <that interface>.class)` gets a `<X>Meta` class whose
+`getMethods()` lists its own and inherited instance methods (static and private ones are left out).
+Each `EntityMethod` carries:
+
+- the method name, and `parameters()` with their names, classes and `genericType()`;
+- `returnType()` and `genericReturnType()` (an `EntityTypeRef`, for example `List<String>`);
+- `scope()`, the value of `@com.loudsight.meta.annotation.RequiresScope` on the method, if any;
+- `invoke(instance, args...)`, a generated direct call (no reflection).
+
+```java
+@Introspect(clazz = GreetingService.class)
+public interface GreetingService {
+    @RequiresScope("greetings:read")
+    List<String> greet(String name, int times);
+}
+```
+
+No `<X>Schema` is generated, and the interface is not listed in the resource files below. The
+compilation fails if the interface is nested or generic, or a method is generic, throws a checked
+exception, or uses a wildcard, a type variable or a generic array. Parameter names of methods
+inherited from an already compiled interface are only kept if it was compiled with `-parameters`.
+
 ## Generated resource files
 
 Besides the generated classes, the processor writes two resources into the compiled classes:

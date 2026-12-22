@@ -33,7 +33,7 @@ public class EntityAnnotation {
          * @param name the property name
          * @param value the property value
          */
-        AnnotationValue(String name, Object value) {
+        public AnnotationValue(String name, Object value) {
             this.name = name;
             this.value = value;
         }

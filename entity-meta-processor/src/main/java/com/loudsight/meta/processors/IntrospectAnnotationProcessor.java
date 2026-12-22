@@ -1,6 +1,10 @@
 package com.loudsight.meta.processors;
 
 import com.loudsight.meta.exceptions.ClassGenerationException;
+import com.loudsight.meta.writter.InterfaceMetaWriter;
+import javax.lang.model.element.ElementKind;
+import javax.lang.model.type.MirroredTypeException;
+import javax.lang.model.type.TypeMirror;
 import com.loudsight.meta.writter.MetaClassWriter;
 import com.loudsight.meta.writter.SchemaClassWriter;
 import com.loudsight.meta.EntityMetaProcessor;
@@ -35,7 +39,11 @@ import java.util.stream.Collectors;
 @SupportedSourceVersion(SourceVersion.RELEASE_25)
 @AutoService(Processor.class)
 public final class IntrospectAnnotationProcessor
-        extends AbstractAnnotationProcessor<Introspect, MetaInfo> {
+        extends AbstractAnnotationProcessor<Introspect, IntrospectAnnotationProcessor.Model> {
+    /** One annotated type; {@code entity} is null for an interface. */
+    record Model(TypeElement type, Introspect annotation, MetaInfo entity) {
+    }
+
     private static final String ANNOTATION_NAME = Introspect.class.getSimpleName();
     private static final String INDEX_FILE = "META-INF/introspect-types.index";
     /**
@@ -56,13 +64,16 @@ public final class IntrospectAnnotationProcessor
 
     @Override
     void validateElement(Element annotatedElement) throws BadAnnotationUsageException {
+        if (annotatedElement.getKind() == ElementKind.INTERFACE) {
+            return;
+        }
         // Accept both regular classes and records
-        boolean isClassOrRecord = annotatedElement.getKind().isClass() || 
+        boolean isClassOrRecord = annotatedElement.getKind().isClass() ||
                                   "RECORD".equals(annotatedElement.getKind().toString());
         if (!isClassOrRecord) {
             throw new BadAnnotationUsageException(annotatedElement.getSimpleName().toString(),
                     ANNOTATION_NAME,
-                    "Only classes and records may use this annotation");
+                    "Only classes, records and interfaces may use this annotation");
         } else {
             if (annotatedElement.getModifiers().contains(Modifier.ABSTRACT)) {
                 throw new BadAnnotationUsageException(annotatedElement.getSimpleName().toString(),
@@ -73,15 +84,40 @@ public final class IntrospectAnnotationProcessor
     }
 
     @Override
-    MetaInfo transformElementToModel(Element annotatedElement, Introspect annotation) {
-        String typeName = ((TypeElement) annotatedElement).getQualifiedName().toString();
-        introspectedTypes.add(typeName);
+    Model transformElementToModel(Element annotatedElement, Introspect annotation) {
+        var type = (TypeElement) annotatedElement;
+        if (type.getKind() == ElementKind.INTERFACE) {
+            // Deliberately left out of the type index and the schema file: both list stored types.
+            return new Model(type, annotation, null);
+        }
+        introspectedTypes.add(type.getQualifiedName().toString());
 
         EntityMetaProcessor entityMetaProcessor = new EntityMetaProcessor(
                 processingEnv.getTypeUtils(),
                 processingEnv.getElementUtils()
         );
-        return entityMetaProcessor.transformElementToModel(annotatedElement, annotation);
+        return new Model(type, annotation,
+                entityMetaProcessor.transformElementToModel(annotatedElement, annotation));
+    }
+
+    private void generateInterfaceMeta(Model model) {
+        var types = processingEnv.getTypeUtils();
+        // erasures: a class literal never carries type arguments
+        if (!types.isSameType(types.erasure(clazzOf(model.annotation())), types.erasure(model.type().asType()))) {
+            throw new ClassGenerationException(
+                    "@Introspect on an interface must name that interface: clazz = "
+                            + model.type().getSimpleName() + ".class");
+        }
+        new InterfaceMetaWriter(processingEnv).generateMetaClass(model.type());
+    }
+
+    private static TypeMirror clazzOf(Introspect annotation) {
+        try {
+            annotation.clazz();
+        } catch (MirroredTypeException mte) {
+            return mte.getTypeMirror();
+        }
+        throw new IllegalStateException("@Introspect(clazz=...) did not throw MirroredTypeException as expected");
     }
 
     @Override
@@ -90,7 +126,12 @@ public final class IntrospectAnnotationProcessor
                     + "(IOException from the writers) or runtime - is wrapped as a "
                     + "ClassGenerationException diagnostic so a generation bug surfaces as a "
                     + "compiler error rather than crashing javac with a stack trace.")
-    void finalizeElementProcessing(MetaInfo model)  throws ClassGenerationException {
+    void finalizeElementProcessing(Model element)  throws ClassGenerationException {
+        MetaInfo model = element.entity();
+        if (model == null) {
+            generateInterfaceMeta(element);
+            return;
+        }
         try {
             MetaClassWriter writer = new MetaClassWriter(this.processingEnv.getFiler());
             writer.generateMetaClass(model);
