@@ -39,13 +39,17 @@ public class EntityMetaProcessor {
     public MetaInfo transformElementToModel(Element element, Introspect annotation) {
         logger.logInfo("processing " + element);
 
+        return metaGeneratorService.getMetaInfo(targetOf(element, annotation));
+    }
+
+    /** The type {@code clazz} names, which is the annotated element when it is left out. */
+    public static TypeElement targetOf(Element element, Introspect annotation) {
         try {
             annotation.clazz();
         } catch (MirroredTypeException mte) {
-            DeclaredType typeMirror = (DeclaredType) mte.getTypeMirror();
-            TypeElement typeElement = (TypeElement) typeMirror.asElement();
-
-            return metaGeneratorService.getMetaInfo(typeElement);
+            return mte.getTypeMirror() instanceof DeclaredType declared
+                    ? (TypeElement) declared.asElement()
+                    : (TypeElement) element;
         }
         throw new IllegalStateException("@Introspect(clazz=...) did not throw MirroredTypeException as expected");
     }

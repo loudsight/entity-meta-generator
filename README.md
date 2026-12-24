@@ -8,147 +8,162 @@ The Loudsight Entity Meta Generator is an annotation processor that introspects 
 
 The purpose of this annotation processor is to automate the extraction of metadata (i.e. fields, constructors, annotations, and more) from Java POJOs and generate classes that expose the metadata by implementing the `Meta<T>` interface. This generated code enables easy access during development to metadata that would otherwise have to be accessed at runtime via the Reflection API.
 
-## Usage
+## Requirements
 
-To use the `@Introspect` annotation processor, follow these steps:
+JDK 25 or newer.
 
-1. **Add the Dependency**: Ensure that you have the annotation processor library in your project's dependencies.
+Since JDK 23 `javac` no longer runs annotation processors it merely finds on the class path. Without
+`proc=full` (or an explicit processor path) the build succeeds, no `*Meta` class is generated, and
+the first use of one fails to compile.
 
-    ```xml
+## Setup
+
+The latest release on Maven Central is **0.2.0**. The sources here are 0.2.1-SNAPSHOT, which is not
+released; see [Changes since 0.2.0](#changes-since-020).
+
+With Maven:
+
+```xml
+<dependencies>
+    <dependency>
+        <groupId>com.loudsight.meta</groupId>
+        <artifactId>entity-meta-generator-lib</artifactId>
+        <version>0.2.0</version>
+    </dependency>
     <dependency>
         <groupId>com.loudsight.meta</groupId>
         <artifactId>entity-meta-processor</artifactId>
-        <version>0.0.1</version>
+        <version>0.2.0</version>
         <scope>provided</scope>
     </dependency>
-    ```
-   Include the @Introspect annotation processor library in your project's dependencies.
-   ```xml
-   <dependency>
-      <groupId>com.loudsight.meta</groupId>
-      <artifactId>entity-meta-generator-lib</artifactId>
-      <version>0.0.1</version>
-   </dependency>
-    ```
+</dependencies>
 
-2. **Annotate Your POJO**: Annotate your Java POJO class with `@Introspect`.
+<build>
+    <plugins>
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <version>3.14.0</version>
+            <configuration>
+                <release>25</release>
+                <proc>full</proc>
+            </configuration>
+        </plugin>
+    </plugins>
+</build>
+```
 
-    ```java
-    import com.loudsight.meta.annotation.Introspect;
-   
-    @Introspect(clazz = Person.class)
-    public static class Person {
-        // ...
-    }
-    ```
+With Gradle:
 
-3. **Compile Your Code**: Use your build tool to trigger the annotation processor. Intellij and Maven will automatically detect the presence of the processor and trigger it. The generated sources will saved in ```${project.build.dir}/generated-sources/annotations``` and ```${project.build.dir}/generated-test-sources/test-annotations```.
+```kotlin
+dependencies {
+    implementation("com.loudsight.meta:entity-meta-generator-lib:0.2.0")
+    annotationProcessor("com.loudsight.meta:entity-meta-processor:0.2.0")
+}
+```
 
-4. **Access Generated Classes**: You can now access the generated classes that implement the `Meta<T>` interface for your annotated classes.
+With plain `javac`, add `-proc:full` to a class path that holds both artifacts and their dependencies.
 
-5. **Use Generated Metadata**: Utilize the generated metadata classes to access information about your annotated classes at runtime. You can get details like package name, simple type name, fields, constructors, annotations, and more.
+## Quick start
 
-## Example
+Annotate a type. **With the released 0.2.0, write `@Introspect(clazz = Person.class)`**: there `clazz`
+has no default. `src/main/java/com/example/Person.java`:
 
-Here is an example demonstrating how to use the `@Introspect` annotation processor:
-
+<!-- quickstart: com/example/Person.java -->
 ```java
+package com.example;
+
 import com.loudsight.meta.annotation.Introspect;
 
-@Introspect(clazz = Person.class)
-public static class Person {
-   private String name;
-   private String age;
+@Introspect
+public class Person {
+    private String name;
+    private int age;
 
-   public String getName() {
-      return name;
-   }
+    public String getName() {
+        return name;
+    }
 
-   public void setName(String name) {
-      this.name = name;
-   }
+    public void setName(String name) {
+        this.name = name;
+    }
 
-   public String getAge() {
-      return age;
-   }
+    public int getAge() {
+        return age;
+    }
 
-   public void setAge(String age) {
-      this.age = age;
-   }
-   // etc
+    public void setAge(int age) {
+        this.age = age;
+    }
 }
-
 ```
 
-After compiling your code, the annotation processor generates a class (e.g., `PersonMeta`) that implements the `Meta<Person>` interface. You can use this generated class to access metadata about the `Person` class.
+The compiler generates `PersonMeta` and `PersonSchema` beside it. `src/main/java/com/example/Main.java`:
 
+<!-- quickstart: com/example/Main.java -->
 ```java
-        PersonMeta personMeta = PersonMeta.getInstance();
+package com.example;
 
-        // Get the type name, package name, and simple type name
-        System.out.println("Type Name: " + personMeta.getTypeName());
-        System.out.println("Package Name: " + personMeta.getPackageName());
-        System.out.println("Simple Type Name: " + personMeta.getSimpleTypeName());
+import java.util.Map;
+import java.util.TreeMap;
 
-        // Get the type class
-        Class<Person> personClass = personMeta.getTypeClass();
-        System.out.println("Type Class: " + personClass.getName());
+public class Main {
+    public static void main(String[] args) {
+        PersonMeta meta = PersonMeta.getInstance();
 
-        // Get a collection of entity fields
-        Collection<EntityField<Person, ?>> fields = personMeta.getFields();
-        for (EntityField<Person, ?> field : fields) {
-            System.out.println("Field: " + field.getName());
-        }
+        meta.getFields().forEach(field ->
+                System.out.println(field.name() + ": " + field.typeClass().getSimpleName()));
 
-        // Get a list of entity constructors
-        List<EntityConstructor> constructors = personMeta.getConstructors();
-        for (EntityConstructor constructor : constructors) {
-            System.out.println("Constructor: " + constructor);
-        }
-
-        // Get a list of entity annotations
-        List<EntityAnnotation> annotations = personMeta.getAnnotations();
-        for (EntityAnnotation annotation : annotations) {
-            System.out.println("Annotation: " + annotation.getName());
-        }
-
-        // Create a new instance of the Person class
-        Person person = personMeta.newInstance();
-        System.out.println("New Instance: " + person);
-
-        // Create a new instance of the Person class with values
-        Map<String, ?> values = Map.of("name", "John", "age", 30);
-        Person john = personMeta.newInstance(values);
-        System.out.println("New Instance with Values: " + john);
-
-        // Get fields as a map
-        Map<String, EntityField<Person, ?>> fieldMap = personMeta.getFieldAsMap();
-        System.out.println("Fields as Map: " + fieldMap);
-
-        // Get a field by name
-        EntityField<Person, ?> ageField = personMeta.getFieldByName("age");
-        System.out.println("Age Field: " + ageField);
-
-        // Get the type hierarchy
-        List<Class<?>> typeHierarchy = personMeta.getTypeHierarchy();
-        System.out.println("Type Hierarchy: " + typeHierarchy);
-
-        // Get a list of entity methods
-        List<EntityMethod<Person, ?>> methods = personMeta.getMethods();
-        for (EntityMethod<Person, ?> method : methods) {
-            System.out.println("Method: " + method.name());
-        }
-
-        // Convert the Person object to a map
-        Map<String, Object> personMap = personMeta.toMap(person);
-        System.out.println("Person as Map: " + personMap);
+        Person john = meta.newInstance(Map.of("name", "John", "age", 30));
+        System.out.println(john.getName() + " is " + john.getAge());
+        System.out.println(new TreeMap<>(meta.toMap(john)));
+    }
+}
 ```
 
-This basic example is not exhaustive, but, demonstrates simple uses of each of the methods defined in the `Meta<T>` interface to access metadata and perform various operations on the generated `PersonMeta` class.
+It prints:
+
+<!-- quickstart: output -->
+```text
+age: Integer
+name: String
+John is 30
+{age=30, name=John}
+```
+
+`MetaRepository.getInstance().getMeta(Person.class)` finds the same `Meta` when the type is only known
+at runtime.
+
+## What is generated
+
+`clazz` defaults to the annotated type; `@Introspect(clazz = X.class)` still works.
+
+`<X>Meta` implements `Meta<X>`: `getFields()`, `getFieldByName()`, `getConstructors()`,
+`newInstance(Map)`, `toMap()`, `getMethods()` and `getAnnotations()`.
+
+- A nested type `Outer.Nested` gets the top-level classes `Outer$NestedMeta` and
+  `Outer$NestedSchema`. It must be static and not private.
+- A field is read through `getX()` (for a boolean also `x()` or `isX()`), otherwise directly if it is
+  not private. A private field with no such method is listed but reads as `null`.
+- `newInstance(Map)` throws a `ClassCastException` naming the parameter, field or key that was wrong.
+- `getMethods()` of a class lists its public instance methods, without those of `java.*` types and
+  overrides of `Object`'s. Generic methods, checked exceptions, wildcards, type variables and generic
+  arrays are left out.
+- In `getAnnotations()` and `EntityMethod.annotations()` only explicitly written values appear; a
+  class or enum constant value is its name, as a `String`.
+
+Known limitations: compilation fails for a class with two methods of the same name, or with a field or
+method parameter whose type is a type variable.
+
+## Changes since 0.2.0
+
+Not in the released artifacts yet: the `clazz` default, array fields and parameters, fields without `getX()`, nested types,
+the `newInstance(Map)` messages, and `getMethods()`/`getAnnotations()` for classes (both are empty in
+0.2.0).
 
 ## Interfaces
 
-An interface annotated `@Introspect(clazz = <that interface>.class)` gets a `<X>Meta` class whose
+An interface annotated `@Introspect` gets a `<X>Meta` class whose
 `getMethods()` lists its own and inherited instance methods (static and private ones are left out).
 Each `EntityMethod` carries:
 
@@ -158,7 +173,7 @@ Each `EntityMethod` carries:
 - `invoke(instance, args...)`, a generated direct call (no reflection).
 
 ```java
-@Introspect(clazz = GreetingService.class)
+@Introspect
 public interface GreetingService {
     @RequiresScope("greetings:read")
     List<String> greet(String name, int times);
@@ -192,15 +207,9 @@ names against stored property keys) before it is deployed. Readers split each li
 third column on comma.
 
 
-## Conclusion
-
-The `@Introspect` annotation processor simplifies the generation of metadata classes for annotated POJOs, providing a convenient way to introspect and access information about these classes at runtime.
-
-For more information and advanced usage, refer to the official documentation of the `@Introspect` annotation processor.
-
 ## Troubleshooting
 
-If you encounter any issues or have questions while using the `@Introspect` annotation processor, you can seek assistance in the following ways:
+If you have issues or questions, you can seek assistance in the following ways:
 
 1. **Raise an Issue**: If you believe you've found a bug, have a feature request, or need help with something specific to the annotation processor, please visit the project's [GitHub Issues Page](https://github.com/loudsight/entity-meta-generator/issues). Here, you can search for existing issues or open a new one to report your problem or request assistance. Please provide as much detail as possible to help us understand the issue.
 

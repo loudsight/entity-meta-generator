@@ -1,5 +1,6 @@
 package com.loudsight.meta;
 
+import java.lang.invoke.MethodType;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -55,6 +56,7 @@ public final class EntityInstantiator {
     public <T> T invoke(Collection<EntityConstructor> constructors,
                         Map<String, EntityField<T, ?>> fieldsMap,
                         Map<String, ?> paramsMap) {
+        requireStringKeys(paramsMap);
         int size;
         if (paramsMap.containsKey("__className__")) {
             size = paramsMap.size() - 1;
@@ -113,7 +115,7 @@ public final class EntityInstantiator {
                     } else {
                         convertedValue = TypeConverters.getInstance().convert(fieldValue, field.typeClass());
                     }
-                    field.set(entity, convertedValue);
+                    setField(entity, field, convertedValue);
                 });
         return entity;
     }
@@ -132,8 +134,55 @@ public final class EntityInstantiator {
                     } else {
                         convertedValue = TypeConverters.getInstance().convert(e.getValue(), field.typeClass());
                     }
-                    field.set(entity, convertedValue);
+                    setField(entity, field, convertedValue);
                 });
+    }
+
+    private static void requireStringKeys(Map<?, ?> paramsMap) {
+        for (Object key : paramsMap.keySet()) {
+            if (!(key instanceof String)) {
+                throw new ClassCastException("newInstance: the map key " + key + " is a "
+                        + (key == null ? "null" : key.getClass().getName()) + ", field names are Strings");
+            }
+        }
+    }
+
+    private static <T> void setField(T entity, EntityField<T, ?> field, Object value) {
+        try {
+            field.set(entity, value);
+        } catch (ClassCastException e) {
+            throw explain("field \"" + field.name() + "\"", field.typeClass(), value, e);
+        }
+    }
+
+    private static Object construct(EntityConstructor constructor, Object... values) {
+        try {
+            return constructor.newInstance(values);
+        } catch (ClassCastException e) {
+            var declared = constructor.getEntityParameters();
+            for (int i = 0; i < values.length; i++) {
+                var type = declared.get(i).parameterType();
+                if (values[i] != null && !boxed(type).isInstance(values[i])) {
+                    throw explain("constructor parameter \"" + declared.get(i).name() + "\"", type, values[i], e);
+                }
+            }
+            throw e;
+        }
+    }
+
+    /** The same exception, saying what was wrong; unchanged if the value was not the cause. */
+    private static ClassCastException explain(String target, Class<?> type, Object value, ClassCastException cause) {
+        if (value == null || boxed(type).isInstance(value)) {
+            return cause;
+        }
+        var clear = new ClassCastException("newInstance: " + target + " needs a " + type.getTypeName()
+                + " but the map holds a " + value.getClass().getTypeName());
+        clear.initCause(cause);
+        return clear;
+    }
+
+    private static Class<?> boxed(Class<?> type) {
+        return MethodType.methodType(type).wrap().returnType();
     }
 
     /**
@@ -177,7 +226,7 @@ public final class EntityInstantiator {
                                               Map<String, EntityField<T, ?>> fieldsMap,
                                               Map<String, ?> paramsMap) {
         var parameters = getParameters(constructor, fieldsMap, paramsMap);
-        var entity = constructor.<T>newInstance(parameters);
+        T entity = (T) construct(constructor, parameters);
         setExtraFields(entity, constructor, fieldsMap, paramsMap);
         return entity;
     }

@@ -22,8 +22,12 @@ public class JavaClassWriter /*<T extends GeneratedClass>*/ {
     }
 
     protected void writeFile(MetaInfo metaInfo) throws ClassGenerationException {
+        writeFile(metaInfo, null);
+    }
+
+    void writeFile(MetaInfo metaInfo, ClassMembers members) throws ClassGenerationException {
         try {
-            MetaSourceCodeGenerator metaSourceCodeGenerator = new MetaSourceCodeGenerator(metaInfo);
+            MetaSourceCodeGenerator metaSourceCodeGenerator = new MetaSourceCodeGenerator(metaInfo, members);
             JavaFileObject generatedFile = filer.createSourceFile(metaInfo.typeName() + "Meta");
             try (PrintWriter writer = new PrintWriter(generatedFile.openWriter())) {
                 TypeSpec.Builder metaClass = metaSourceCodeGenerator.generateMetaClass(metaInfo);

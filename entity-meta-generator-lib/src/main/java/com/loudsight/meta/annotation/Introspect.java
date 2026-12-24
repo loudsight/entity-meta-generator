@@ -8,5 +8,9 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE})
 public @interface Introspect {
-    Class<?> clazz();
+    /**
+     * The type to introspect.
+     * @return the type, or {@code void.class} (the default) for the annotated type itself
+     */
+    Class<?> clazz() default void.class;
 }

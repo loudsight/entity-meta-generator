@@ -4,6 +4,7 @@ import com.loudsight.meta.DefaultMeta;
 import com.loudsight.meta.EntityInstantiator;
 import com.loudsight.meta.MetaInfo;
 import com.loudsight.meta.entity.*;
+import com.loudsight.meta.writter.ClassMembers;
 import com.loudsight.useful.helper.ClassHelper;
 import com.squareup.javapoet.*;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
@@ -38,14 +39,27 @@ public class MetaSourceCodeGenerator {
     private final ClassName metaClassType;
     private final TypeSpec.Builder metaClassBuilder;
 
+    private final ClassMembers members;
+
     public MetaSourceCodeGenerator(MetaInfo metaInfo) throws IOException {
+        this(metaInfo, null);
+    }
+
+    /**
+     * @param metaInfo the introspected type
+     * @param members its method and annotation metadata, or null to leave both empty
+     */
+    public MetaSourceCodeGenerator(MetaInfo metaInfo, ClassMembers members) throws IOException {
         this.metaInfo = metaInfo;
-        this.pojoClassType = ClassName.get(metaInfo.getPackageName(), metaInfo.simpleTypeName());
+        this.members = members;
+        var names = metaInfo.sourceName().split("\\.", -1);
+        this.pojoClassType = ClassName.get(metaInfo.getPackageName(), names[0],
+                Arrays.copyOfRange(names, 1, names.length));
         this.pojoType = parameterizeWithWildcards(pojoClassType, metaInfo.typeParameterCount());
-        this.metaClassType = ClassName.get(metaInfo.getPackageName(), metaInfo.simpleTypeName() + "Meta");
+        this.metaClassType = ClassName.get(metaInfo.getPackageName(), metaInfo.baseName() + "Meta");
 
         this.metaClassBuilder = TypeSpec
-                .classBuilder(metaInfo.simpleTypeName() + "Meta")
+                .classBuilder(metaInfo.baseName() + "Meta")
                 .superclass(ParameterizedTypeName.get(ClassName.get(DefaultMeta.class), pojoType))
             .addModifiers(Modifier.PUBLIC);
     }
@@ -179,7 +193,7 @@ public class MetaSourceCodeGenerator {
         // create the FieldSpec for the fields field
         FieldSpec fieldsField = FieldSpec.builder(listType, "annotations")
                 .addModifiers(Modifier.PRIVATE, Modifier.STATIC, Modifier.FINAL)
-                .initializer("java.util.List.of()")
+                .initializer(members == null ? CodeBlock.of("$T.of()", List.class) : members.annotations())
                 .build();
 
         metaClassBuilder.addField(fieldsField);
@@ -276,6 +290,9 @@ public class MetaSourceCodeGenerator {
 
     TypeName entityVariableInfoToParameterizedTypeName(EntityTypeInfo info) {
 
+        if (info.getType() != null && info.getType().getKind() == TypeKind.ARRAY) {
+            return typeNameWithWildcards(info.getType());
+        }
         if (info.isObject()) {
             TypeMirror typeMirror = info.getType();
 
@@ -381,7 +398,11 @@ public class MetaSourceCodeGenerator {
 
         if (!metaInfo.isRecord() && methodMap.containsKey(setterName)) {
             setter = String.format(Locale.ROOT, "(entity, value) -> { entity.%s(value); }", setterName);
+        } else if (info.getWriteStatement() != null) {
+            setter = "(entity, value) -> { " + info.getWriteStatement() + "; }";
         }
+        var read = info.getReadExpression() != null ? info.getReadExpression()
+                : "entity." + (metaInfo.isRecord() ? info.getName() : getGetterName(info)) + "()";
 
         return FieldSpec.builder(fieldType, info.getName())
                 .addModifiers(Modifier.PUBLIC, Modifier.STATIC, Modifier.FINAL)
@@ -393,7 +414,7 @@ public class MetaSourceCodeGenerator {
                                                         %s, // isEnum,
                                                         %s, // isCollection,
                                                         java.util.List.of(%s),
-                                                         entity -> entity.%s(),
+                                                         entity -> %s,
                                                     %s
                                                     )
 
@@ -403,7 +424,7 @@ public class MetaSourceCodeGenerator {
                                 String.valueOf(info.isEnum()).toLowerCase(Locale.ROOT),
                                 String.valueOf(info.isCollection()).toLowerCase(Locale.ROOT),
                                 annotations,
-                                metaInfo.isRecord()? info.getName() : getGetterName(info),
+                                read,
                                 setter),
                         fieldType,
                         ClassHelper.class
@@ -440,18 +461,25 @@ public class MetaSourceCodeGenerator {
                 ClassName.get(String.class),
                 WildcardTypeName.subtypeOf(Object.class)
         );
-        String constructorStatement;
+        CodeBlock body;
 
         if (metaInfo.isEnum()) {
-            constructorStatement = String.format(Locale.ROOT, "return %s.valueOf((String)fieldMap.get(\"name\"))",
-                    metaInfo.simpleTypeName()
-            );
+            body = CodeBlock.builder()
+                    .addStatement("Object name = fieldMap.get($S)", "name")
+                    .beginControlFlow("if (!(name instanceof String))")
+                    .addStatement("throw new $T($S + (name == null ? $S + fieldMap.keySet() "
+                                    + ": $S + name.getClass().getTypeName()))",
+                            ClassCastException.class,
+                            "newInstance: the enum " + metaInfo.sourceName() + " needs a String under the key \"name\", ",
+                            "but the map has the keys ", "but it holds a ")
+                    .endControlFlow()
+                    .addStatement("return $L.valueOf((String) name)", metaInfo.sourceName())
+                    .build();
         } else {
-            constructorStatement = CodeBlock.builder().addStatement(
-                    """
-                                    return $T.getInstance().invoke(constructors, getFieldAsMap(), fieldMap)
-                                """, EntityInstantiator.class
-            ).build().toString().replace(";", "");
+            body = CodeBlock.builder()
+                    .addStatement("return $T.getInstance().invoke(constructors, getFieldAsMap(), fieldMap)",
+                            EntityInstantiator.class)
+                    .build();
         }
 
         var newInstanceMethod = MethodSpec.methodBuilder("newInstance")
@@ -461,27 +489,40 @@ public class MetaSourceCodeGenerator {
                         fieldMapType,
                         "fieldMap"
                 )
-                .addStatement(constructorStatement)
+                .addCode(body)
                 .returns(pojoType)
                 .build();
         metaClassBuilder.addMethod(newInstanceMethod);
     }
 
+    /** Adds the method factories and returns the expression listing what they build. */
+    private CodeBlock addMethods() {
+        var factories = members == null ? List.<MethodSpec>of() : members.methodFactories(pojoType);
+        if (factories.isEmpty()) {
+            return CodeBlock.of("$T.emptyList()", Collections.class);
+        }
+        metaClassBuilder.addMethods(factories);
+        return CodeBlock.of("$T.of($L)", List.class, factories.stream()
+                .map(it -> it.name + "()")
+                .collect(Collectors.joining(", ")));
+    }
+
     private void addConstructor() {
+        var methods = addMethods();
         var constructor = MethodSpec.constructorBuilder()
                 .addModifiers(Modifier.PRIVATE)
                 .addStatement(String.format(Locale.ROOT, """
                                 super(
                                 %sSchema.getInstance(),
-                                            $T.uncheckedCast(${simpleTypeName}.class),
-                                            ${simpleTypeName}Meta._fields,
-                                            ${simpleTypeName}Meta.constructors,
-                                            ${simpleTypeName}Meta.annotations,
-                                            $T.emptyList()
+                                            $T.uncheckedCast(${sourceName}.class),
+                                            _fields,
+                                            constructors,
+                                            annotations,
+                                            $L
                                 );
-                                    """.replaceAll("\\$\\{simpleTypeName}", metaInfo.simpleTypeName()),
-                        metaInfo.simpleTypeName()
-                    ), ClassHelper.class, Collections.class).build();
+                                    """.replace("${sourceName}", metaInfo.sourceName()),
+                        metaInfo.baseName().replace("$", "$$")
+                    ), ClassHelper.class, methods).build();
         metaClassBuilder.addMethod(constructor);
     }
 

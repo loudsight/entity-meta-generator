@@ -47,7 +47,7 @@ import java.util.TreeMap;
  */
 public final class InterfaceMetaWriter {
 
-    private record Signature(ExecutableElement method, ExecutableType type) {
+    record Signature(ExecutableElement method, ExecutableType type) {
     }
 
     private final ProcessingEnvironment processingEnv;
@@ -222,6 +222,17 @@ public final class InterfaceMetaWriter {
     }
 
     private CodeBlock entityMethod(Signature signature) {
+        String scope = scopeOf(signature.method());
+        CodeBlock annotations = scope == null
+                ? CodeBlock.of("$T.of()", List.class)
+                : CodeBlock.of("$T.of(new $T($S, new $T.AnnotationValue($S, $S)))",
+                        List.class, EntityAnnotation.class, RequiresScope.class.getName(),
+                        EntityAnnotation.class, "value", scope);
+        return entityMethod(signature, annotations);
+    }
+
+    /** The expression building one EntityMethod, carrying the given annotation list. */
+    CodeBlock entityMethod(Signature signature, CodeBlock annotations) {
         ExecutableElement method = signature.method();
         ExecutableType type = signature.type();
         String name = method.getSimpleName().toString();
@@ -234,15 +245,12 @@ public final class InterfaceMetaWriter {
             parameters.add(CodeBlock.of("new $T($S, $T.class, $T.of(), $L)",
                     EntityParameter.class, declared.get(i).getSimpleName().toString(),
                     rawType(parameterType), List.class, typeRef(parameterType)));
-            arguments.add(CodeBlock.of("($T) params[$L]", TypeName.get(parameterType), i));
+            var cast = TypeName.get(parameterType);
+            // casting to Object is redundant, which javac reports in a build with -Xlint
+            arguments.add(TypeName.OBJECT.equals(cast.withoutAnnotations())
+                    ? CodeBlock.of("params[$L]", i)
+                    : CodeBlock.of("($T) params[$L]", cast, i));
         }
-
-        String scope = scopeOf(method);
-        CodeBlock annotations = scope == null
-                ? CodeBlock.of("$T.of()", List.class)
-                : CodeBlock.of("$T.of(new $T($S, new $T.AnnotationValue($S, $S)))",
-                        List.class, EntityAnnotation.class, RequiresScope.class.getName(),
-                        EntityAnnotation.class, "value", scope);
 
         CodeBlock call = CodeBlock.of("instance.$L($L)", name, CodeBlock.join(arguments, ", "));
         CodeBlock invoker = type.getReturnType().getKind() == TypeKind.VOID

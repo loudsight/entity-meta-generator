@@ -26,7 +26,7 @@ public class SchemaSourceCodeGenerator {
         this.metaInfo = metaInfo;
 
         this.schemaClassBuilder = TypeSpec
-                .classBuilder(metaInfo.simpleTypeName() + "Schema")
+                .classBuilder(metaInfo.baseName() + "Schema")
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL);
     }
 

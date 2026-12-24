@@ -11,6 +11,8 @@ public class EntityVariableInfo {
     private final boolean isEnum;
     private final boolean isCollection;
     private final Collection<EntityAnnotationInfo> annotations;
+    private String readExpression;
+    private String writeStatement;
 
     public EntityVariableInfo(
             String name,
@@ -33,6 +35,27 @@ public class EntityVariableInfo {
 //            return it.getName().equals(Nullable.class.getName());
 //        });
 //    }
+
+    /**
+     * A copy that says how generated code accesses the field on a variable named {@code entity}.
+     * @param read the expression reading the field
+     * @param write the statement assigning {@code value}, or null to use the setter rule
+     * @return the copy
+     */
+    public EntityVariableInfo withAccess(String read, String write) {
+        var copy = new EntityVariableInfo(name, type, typeElement, isEnum, isCollection, annotations);
+        copy.readExpression = read;
+        copy.writeStatement = write;
+        return copy;
+    }
+
+    public String getReadExpression() {
+        return readExpression;
+    }
+
+    public String getWriteStatement() {
+        return writeStatement;
+    }
 
     public String getName() {
         return name;

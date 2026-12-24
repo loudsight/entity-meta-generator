@@ -1,10 +1,9 @@
 package com.loudsight.meta.processors;
 
 import com.loudsight.meta.exceptions.ClassGenerationException;
+import com.loudsight.meta.writter.ClassMembers;
 import com.loudsight.meta.writter.InterfaceMetaWriter;
 import javax.lang.model.element.ElementKind;
-import javax.lang.model.type.MirroredTypeException;
-import javax.lang.model.type.TypeMirror;
 import com.loudsight.meta.writter.MetaClassWriter;
 import com.loudsight.meta.writter.SchemaClassWriter;
 import com.loudsight.meta.EntityMetaProcessor;
@@ -80,6 +79,19 @@ public final class IntrospectAnnotationProcessor
                         ANNOTATION_NAME,
                         "Only non-abstract classes are supported at this time");
             }
+            validateNesting(annotatedElement);
+        }
+    }
+
+    /** The generated classes are top-level, so they must be able to see and construct a nested type. */
+    private void validateNesting(Element element) throws BadAnnotationUsageException {
+        for (var it = element; it.getEnclosingElement() instanceof TypeElement; it = it.getEnclosingElement()) {
+            boolean isInner = it.getKind() == ElementKind.CLASS && !it.getModifiers().contains(Modifier.STATIC);
+            if (isInner || it.getModifiers().contains(Modifier.PRIVATE)) {
+                throw new BadAnnotationUsageException(element.getSimpleName().toString(),
+                        ANNOTATION_NAME,
+                        "A nested type must be static and not private");
+            }
         }
     }
 
@@ -90,7 +102,7 @@ public final class IntrospectAnnotationProcessor
             // Deliberately left out of the type index and the schema file: both list stored types.
             return new Model(type, annotation, null);
         }
-        introspectedTypes.add(type.getQualifiedName().toString());
+        introspectedTypes.add(processingEnv.getElementUtils().getBinaryName(type).toString());
 
         EntityMetaProcessor entityMetaProcessor = new EntityMetaProcessor(
                 processingEnv.getTypeUtils(),
@@ -103,21 +115,13 @@ public final class IntrospectAnnotationProcessor
     private void generateInterfaceMeta(Model model) {
         var types = processingEnv.getTypeUtils();
         // erasures: a class literal never carries type arguments
-        if (!types.isSameType(types.erasure(clazzOf(model.annotation())), types.erasure(model.type().asType()))) {
+        var target = EntityMetaProcessor.targetOf(model.type(), model.annotation());
+        if (!types.isSameType(types.erasure(target.asType()), types.erasure(model.type().asType()))) {
             throw new ClassGenerationException(
                     "@Introspect on an interface must name that interface: clazz = "
                             + model.type().getSimpleName() + ".class");
         }
         new InterfaceMetaWriter(processingEnv).generateMetaClass(model.type());
-    }
-
-    private static TypeMirror clazzOf(Introspect annotation) {
-        try {
-            annotation.clazz();
-        } catch (MirroredTypeException mte) {
-            return mte.getTypeMirror();
-        }
-        throw new IllegalStateException("@Introspect(clazz=...) did not throw MirroredTypeException as expected");
     }
 
     @Override
@@ -134,7 +138,9 @@ public final class IntrospectAnnotationProcessor
         }
         try {
             MetaClassWriter writer = new MetaClassWriter(this.processingEnv.getFiler());
-            writer.generateMetaClass(model);
+            // the clazz element, which is not necessarily the annotated one
+            var type = EntityMetaProcessor.targetOf(element.type(), element.annotation());
+            writer.generateMetaClass(model, new ClassMembers(processingEnv, type));
             SchemaClassWriter schemaWriter = new SchemaClassWriter(this.processingEnv.getFiler());
             schemaWriter.generateSchemaClass(model);
             schemaByType.put(model.typeName(), new SchemaSourceCodeGenerator(model).toSchema());

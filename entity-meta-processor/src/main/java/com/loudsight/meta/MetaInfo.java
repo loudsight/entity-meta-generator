@@ -47,6 +47,17 @@ public class MetaInfo {
 //                .sortedBy { obj: EntityMethodInfo -> obj.name }
                 methods.stream().collect(Collectors.toUnmodifiableMap(EntityMethodInfo::name, it -> it));
     }
+    /** The top-level name the generated classes are built on: {@code Outer$Inner} for a nested type. */
+    public String baseName() {
+        return typeName.substring(typeName.lastIndexOf('.') + 1);
+    }
+
+    /** How source code in the same package names the type: {@code Outer.Inner} for a nested type. */
+    public String sourceName() {
+        var baseName = baseName();
+        return baseName.equals(simpleTypeName) ? simpleTypeName : baseName.replace('$', '.');
+    }
+
     public String getPackageName() {
         var lastDotIndex = typeName.lastIndexOf('.');
         return typeName.substring(0, lastDotIndex);
