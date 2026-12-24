@@ -4,6 +4,7 @@ import com.loudsight.meta.DefaultMeta;
 import com.loudsight.meta.EntityInstantiator;
 import com.loudsight.meta.MetaInfo;
 import com.loudsight.meta.entity.*;
+import com.loudsight.meta.writter.ClassMembers;
 import com.loudsight.useful.helper.ClassHelper;
 import com.squareup.javapoet.*;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
@@ -38,8 +39,19 @@ public class MetaSourceCodeGenerator {
     private final ClassName metaClassType;
     private final TypeSpec.Builder metaClassBuilder;
 
+    private final ClassMembers members;
+
     public MetaSourceCodeGenerator(MetaInfo metaInfo) throws IOException {
+        this(metaInfo, null);
+    }
+
+    /**
+     * @param metaInfo the introspected type
+     * @param members its method and annotation metadata, or null to leave both empty
+     */
+    public MetaSourceCodeGenerator(MetaInfo metaInfo, ClassMembers members) throws IOException {
         this.metaInfo = metaInfo;
+        this.members = members;
         var names = metaInfo.sourceName().split("\\.", -1);
         this.pojoClassType = ClassName.get(metaInfo.getPackageName(), names[0],
                 Arrays.copyOfRange(names, 1, names.length));
@@ -181,7 +193,7 @@ public class MetaSourceCodeGenerator {
         // create the FieldSpec for the fields field
         FieldSpec fieldsField = FieldSpec.builder(listType, "annotations")
                 .addModifiers(Modifier.PRIVATE, Modifier.STATIC, Modifier.FINAL)
-                .initializer("java.util.List.of()")
+                .initializer(members == null ? CodeBlock.of("$T.of()", List.class) : members.annotations())
                 .build();
 
         metaClassBuilder.addField(fieldsField);
@@ -483,7 +495,20 @@ public class MetaSourceCodeGenerator {
         metaClassBuilder.addMethod(newInstanceMethod);
     }
 
+    /** Adds the method factories and returns the expression listing what they build. */
+    private CodeBlock addMethods() {
+        var factories = members == null ? List.<MethodSpec>of() : members.methodFactories(pojoType);
+        if (factories.isEmpty()) {
+            return CodeBlock.of("$T.emptyList()", Collections.class);
+        }
+        metaClassBuilder.addMethods(factories);
+        return CodeBlock.of("$T.of($L)", List.class, factories.stream()
+                .map(it -> it.name + "()")
+                .collect(Collectors.joining(", ")));
+    }
+
     private void addConstructor() {
+        var methods = addMethods();
         var constructor = MethodSpec.constructorBuilder()
                 .addModifiers(Modifier.PRIVATE)
                 .addStatement(String.format(Locale.ROOT, """
@@ -493,11 +518,11 @@ public class MetaSourceCodeGenerator {
                                             _fields,
                                             constructors,
                                             annotations,
-                                            $T.emptyList()
+                                            $L
                                 );
                                     """.replace("${sourceName}", metaInfo.sourceName()),
                         metaInfo.baseName().replace("$", "$$")
-                    ), ClassHelper.class, Collections.class).build();
+                    ), ClassHelper.class, methods).build();
         metaClassBuilder.addMethod(constructor);
     }
 

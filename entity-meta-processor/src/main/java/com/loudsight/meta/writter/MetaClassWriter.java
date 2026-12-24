@@ -16,4 +16,9 @@ public final class MetaClassWriter extends JavaClassWriter {
         this.writeFile(metaInfo);
     }
 
+    public void generateMetaClass(MetaInfo metaInfo, ClassMembers members)
+            throws ClassGenerationException {
+        this.writeFile(metaInfo, members);
+    }
+
 }

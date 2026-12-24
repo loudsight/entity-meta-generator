@@ -1,6 +1,7 @@
 package com.loudsight.meta.processors;
 
 import com.loudsight.meta.exceptions.ClassGenerationException;
+import com.loudsight.meta.writter.ClassMembers;
 import com.loudsight.meta.writter.InterfaceMetaWriter;
 import javax.lang.model.element.ElementKind;
 import javax.lang.model.type.MirroredTypeException;
@@ -147,7 +148,9 @@ public final class IntrospectAnnotationProcessor
         }
         try {
             MetaClassWriter writer = new MetaClassWriter(this.processingEnv.getFiler());
-            writer.generateMetaClass(model);
+            // the clazz element, which is not necessarily the annotated one
+            var type = (TypeElement) processingEnv.getTypeUtils().asElement(clazzOf(element.annotation()));
+            writer.generateMetaClass(model, new ClassMembers(processingEnv, type));
             SchemaClassWriter schemaWriter = new SchemaClassWriter(this.processingEnv.getFiler());
             schemaWriter.generateSchemaClass(model);
             schemaByType.put(model.typeName(), new SchemaSourceCodeGenerator(model).toSchema());
