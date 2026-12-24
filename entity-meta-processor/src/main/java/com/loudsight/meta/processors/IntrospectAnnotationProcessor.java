@@ -4,8 +4,6 @@ import com.loudsight.meta.exceptions.ClassGenerationException;
 import com.loudsight.meta.writter.ClassMembers;
 import com.loudsight.meta.writter.InterfaceMetaWriter;
 import javax.lang.model.element.ElementKind;
-import javax.lang.model.type.MirroredTypeException;
-import javax.lang.model.type.TypeMirror;
 import com.loudsight.meta.writter.MetaClassWriter;
 import com.loudsight.meta.writter.SchemaClassWriter;
 import com.loudsight.meta.EntityMetaProcessor;
@@ -117,21 +115,13 @@ public final class IntrospectAnnotationProcessor
     private void generateInterfaceMeta(Model model) {
         var types = processingEnv.getTypeUtils();
         // erasures: a class literal never carries type arguments
-        if (!types.isSameType(types.erasure(clazzOf(model.annotation())), types.erasure(model.type().asType()))) {
+        var target = EntityMetaProcessor.targetOf(model.type(), model.annotation());
+        if (!types.isSameType(types.erasure(target.asType()), types.erasure(model.type().asType()))) {
             throw new ClassGenerationException(
                     "@Introspect on an interface must name that interface: clazz = "
                             + model.type().getSimpleName() + ".class");
         }
         new InterfaceMetaWriter(processingEnv).generateMetaClass(model.type());
-    }
-
-    private static TypeMirror clazzOf(Introspect annotation) {
-        try {
-            annotation.clazz();
-        } catch (MirroredTypeException mte) {
-            return mte.getTypeMirror();
-        }
-        throw new IllegalStateException("@Introspect(clazz=...) did not throw MirroredTypeException as expected");
     }
 
     @Override
@@ -149,7 +139,7 @@ public final class IntrospectAnnotationProcessor
         try {
             MetaClassWriter writer = new MetaClassWriter(this.processingEnv.getFiler());
             // the clazz element, which is not necessarily the annotated one
-            var type = (TypeElement) processingEnv.getTypeUtils().asElement(clazzOf(element.annotation()));
+            var type = EntityMetaProcessor.targetOf(element.type(), element.annotation());
             writer.generateMetaClass(model, new ClassMembers(processingEnv, type));
             SchemaClassWriter schemaWriter = new SchemaClassWriter(this.processingEnv.getFiler());
             schemaWriter.generateSchemaClass(model);

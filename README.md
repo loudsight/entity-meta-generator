@@ -66,7 +66,8 @@ With plain `javac`, add `-proc:full` to a class path that holds both artifacts a
 
 ## Quick start
 
-Annotate a type and name it in `clazz`. `src/main/java/com/example/Person.java`:
+Annotate a type. **With the released 0.2.0, write `@Introspect(clazz = Person.class)`**: there `clazz`
+has no default. `src/main/java/com/example/Person.java`:
 
 <!-- quickstart: com/example/Person.java -->
 ```java
@@ -74,7 +75,7 @@ package com.example;
 
 import com.loudsight.meta.annotation.Introspect;
 
-@Introspect(clazz = Person.class)
+@Introspect
 public class Person {
     private String name;
     private int age;
@@ -135,6 +136,8 @@ at runtime.
 
 ## What is generated
 
+`clazz` defaults to the annotated type; `@Introspect(clazz = X.class)` still works.
+
 `<X>Meta` implements `Meta<X>`: `getFields()`, `getFieldByName()`, `getConstructors()`,
 `newInstance(Map)`, `toMap()`, `getMethods()` and `getAnnotations()`.
 
@@ -154,13 +157,13 @@ method parameter whose type is a type variable.
 
 ## Changes since 0.2.0
 
-Not in the released artifacts yet: array fields and parameters, fields without `getX()`, nested types,
+Not in the released artifacts yet: the `clazz` default, array fields and parameters, fields without `getX()`, nested types,
 the `newInstance(Map)` messages, and `getMethods()`/`getAnnotations()` for classes (both are empty in
 0.2.0).
 
 ## Interfaces
 
-An interface annotated `@Introspect(clazz = <that interface>.class)` gets a `<X>Meta` class whose
+An interface annotated `@Introspect` gets a `<X>Meta` class whose
 `getMethods()` lists its own and inherited instance methods (static and private ones are left out).
 Each `EntityMethod` carries:
 
@@ -170,7 +173,7 @@ Each `EntityMethod` carries:
 - `invoke(instance, args...)`, a generated direct call (no reflection).
 
 ```java
-@Introspect(clazz = GreetingService.class)
+@Introspect
 public interface GreetingService {
     @RequiresScope("greetings:read")
     List<String> greet(String name, int times);
