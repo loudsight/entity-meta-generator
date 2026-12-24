@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The Loudsight Entity Meta Generator is an annotation processor that introspects Plain Old Java Objects (POJOs) annotated with `@com.loudsight.meta.annotation.Introspect` and extracts metadata about the POJOs that'sthen used to generate classes implementing the `com.loudsight.meta.Meta<T>` interface.
+The Loudsight Entity Meta Generator is an annotation processor that introspects Plain Old Java Objects (POJOs) annotated with `@com.loudsight.introspection.annotation.Introspect` and extracts metadata about the POJOs that'sthen used to generate classes implementing the `com.loudsight.introspection.Meta<T>` interface.
 
 ## Purpose
 
@@ -18,22 +18,24 @@ the first use of one fails to compile.
 
 ## Setup
 
-The latest release on Maven Central is **0.2.0**. The sources here are 0.2.1-SNAPSHOT, which is not
-released; see [Changes since 0.2.0](#changes-since-020).
+The coordinates below are not on Maven Central yet: build and install this repository to use them.
+Releases up to 0.2.0 are published as `com.loudsight.meta:entity-meta-generator-lib` and
+`com.loudsight.meta:entity-meta-processor`, with types under `com.loudsight.meta` and an `Entity` prefix
+where these have `Introspected`; see [Changes since 0.2.0](#changes-since-020).
 
 With Maven:
 
 ```xml
 <dependencies>
     <dependency>
-        <groupId>com.loudsight.meta</groupId>
-        <artifactId>entity-meta-generator-lib</artifactId>
-        <version>0.2.0</version>
+        <groupId>com.loudsight.introspection</groupId>
+        <artifactId>introspection-runtime</artifactId>
+        <version>0.2.1-SNAPSHOT</version>
     </dependency>
     <dependency>
-        <groupId>com.loudsight.meta</groupId>
-        <artifactId>entity-meta-processor</artifactId>
-        <version>0.2.0</version>
+        <groupId>com.loudsight.introspection</groupId>
+        <artifactId>introspection-processor</artifactId>
+        <version>0.2.1-SNAPSHOT</version>
         <scope>provided</scope>
     </dependency>
 </dependencies>
@@ -57,8 +59,8 @@ With Gradle:
 
 ```kotlin
 dependencies {
-    implementation("com.loudsight.meta:entity-meta-generator-lib:0.2.0")
-    annotationProcessor("com.loudsight.meta:entity-meta-processor:0.2.0")
+    implementation("com.loudsight.introspection:introspection-runtime:0.2.1-SNAPSHOT")
+    annotationProcessor("com.loudsight.introspection:introspection-processor:0.2.1-SNAPSHOT")
 }
 ```
 
@@ -66,14 +68,13 @@ With plain `javac`, add `-proc:full` to a class path that holds both artifacts a
 
 ## Quick start
 
-Annotate a type. **With the released 0.2.0, write `@Introspect(clazz = Person.class)`**: there `clazz`
-has no default. `src/main/java/com/example/Person.java`:
+Annotate a type. `src/main/java/com/example/Person.java`:
 
 <!-- quickstart: com/example/Person.java -->
 ```java
 package com.example;
 
-import com.loudsight.meta.annotation.Introspect;
+import com.loudsight.introspection.annotation.Introspect;
 
 @Introspect
 public class Person {
@@ -149,7 +150,7 @@ at runtime.
 - `getMethods()` of a class lists its public instance methods, without those of `java.*` types and
   overrides of `Object`'s. Generic methods, checked exceptions, wildcards, type variables and generic
   arrays are left out.
-- In `getAnnotations()` and `EntityMethod.annotations()` only explicitly written values appear; a
+- In `getAnnotations()` and `IntrospectedMethod.annotations()` only explicitly written values appear; a
   class or enum constant value is its name, as a `String`.
 
 Known limitations: compilation fails for a class with two methods of the same name, or with a field or
@@ -157,7 +158,8 @@ method parameter whose type is a type variable.
 
 ## Changes since 0.2.0
 
-Not in the released artifacts yet: the `clazz` default, array fields and parameters, fields without `getX()`, nested types,
+Not in the released artifacts yet: the new coordinates, packages and type names, the module
+descriptors, the `clazz` default, array fields and parameters, fields without `getX()`, nested types,
 the `newInstance(Map)` messages, and `getMethods()`/`getAnnotations()` for classes (both are empty in
 0.2.0).
 
@@ -165,11 +167,11 @@ the `newInstance(Map)` messages, and `getMethods()`/`getAnnotations()` for class
 
 An interface annotated `@Introspect` gets a `<X>Meta` class whose
 `getMethods()` lists its own and inherited instance methods (static and private ones are left out).
-Each `EntityMethod` carries:
+Each `IntrospectedMethod` carries:
 
 - the method name, and `parameters()` with their names, classes and `genericType()`;
-- `returnType()` and `genericReturnType()` (an `EntityTypeRef`, for example `List<String>`);
-- `scope()`, the value of `@com.loudsight.meta.annotation.RequiresScope` on the method, if any;
+- `returnType()` and `genericReturnType()` (an `IntrospectedTypeRef`, for example `List<String>`);
+- `scope()`, the value of `@com.loudsight.introspection.annotation.RequiresScope` on the method, if any;
 - `invoke(instance, args...)`, a generated direct call (no reflection).
 
 ```java

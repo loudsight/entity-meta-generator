@@ -15,9 +15,9 @@
         <auto-service.version>1.0.1</auto-service.version>
     </properties>
 
-    <groupId>com.loudsight.meta</groupId>
+    <groupId>com.loudsight.introspection</groupId>
     <version>0.2.1-SNAPSHOT</version>
-    <artifactId>entity-meta-generator</artifactId>
+    <artifactId>introspection</artifactId>
     <packaging>pom</packaging>
 
     <name>Loudsight Entity Meta Generator</name>
@@ -47,9 +47,9 @@
     </scm>
 
     <modules>
-        <module>entity-meta-generator-lib</module>
-        <module>entity-meta-processor</module>
-        <module>entity-meta-processor-tests</module>
+        <module>introspection-runtime</module>
+        <module>introspection-processor</module>
+        <module>introspection-processor-tests</module>
         <module>codemap-processor</module>
     </modules>
 </project>
