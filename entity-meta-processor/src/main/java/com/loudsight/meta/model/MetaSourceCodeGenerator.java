@@ -449,18 +449,25 @@ public class MetaSourceCodeGenerator {
                 ClassName.get(String.class),
                 WildcardTypeName.subtypeOf(Object.class)
         );
-        String constructorStatement;
+        CodeBlock body;
 
         if (metaInfo.isEnum()) {
-            constructorStatement = String.format(Locale.ROOT, "return %s.valueOf((String)fieldMap.get(\"name\"))",
-                    metaInfo.sourceName()
-            );
+            body = CodeBlock.builder()
+                    .addStatement("Object name = fieldMap.get($S)", "name")
+                    .beginControlFlow("if (!(name instanceof String))")
+                    .addStatement("throw new $T($S + (name == null ? $S + fieldMap.keySet() "
+                                    + ": $S + name.getClass().getTypeName()))",
+                            ClassCastException.class,
+                            "newInstance: the enum " + metaInfo.sourceName() + " needs a String under the key \"name\", ",
+                            "but the map has the keys ", "but it holds a ")
+                    .endControlFlow()
+                    .addStatement("return $L.valueOf((String) name)", metaInfo.sourceName())
+                    .build();
         } else {
-            constructorStatement = CodeBlock.builder().addStatement(
-                    """
-                                    return $T.getInstance().invoke(constructors, getFieldAsMap(), fieldMap)
-                                """, EntityInstantiator.class
-            ).build().toString().replace(";", "");
+            body = CodeBlock.builder()
+                    .addStatement("return $T.getInstance().invoke(constructors, getFieldAsMap(), fieldMap)",
+                            EntityInstantiator.class)
+                    .build();
         }
 
         var newInstanceMethod = MethodSpec.methodBuilder("newInstance")
@@ -470,7 +477,7 @@ public class MetaSourceCodeGenerator {
                         fieldMapType,
                         "fieldMap"
                 )
-                .addStatement(constructorStatement)
+                .addCode(body)
                 .returns(pojoType)
                 .build();
         metaClassBuilder.addMethod(newInstanceMethod);
