@@ -1,0 +1,51 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/maven-v4_0_0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.loudsight.introspection</groupId>
+        <artifactId>introspection</artifactId>
+        <version>0.2.1-SNAPSHOT</version>
+    </parent>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <artifactId>introspection-runtime</artifactId>
+    <version>0.2.1-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>Loudsight introspection-runtime</name>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.loudsight.useful</groupId>
+            <artifactId>helper</artifactId>
+            <version>0.2.1-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>org.agrona</groupId>
+            <artifactId>agrona</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+          <!--
+            helper, agrona and javapoet ship no module descriptor (only Automatic-Module-Name), so
+            javac's two automatic-module lints cannot be satisfied here and -Werror would fail on them.
+          -->
+          <compilerArgs combine.children="append">
+            <arg>-Xlint:-requires-automatic</arg>
+            <arg>-Xlint:-requires-transitive-automatic</arg>
+          </compilerArgs>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -34,7 +34,7 @@ import java.util.Set;
  * Extracts a lightweight class/method/field signature for every top-level type seen during
  * compilation and writes them, module-wide, to {@code META-INF/codemap/signatures.json} in the
  * module's compiled output. This is a side effect of a normal {@code mvn compile}; it never
- * claims any annotation, so error-prone, nullaway, and entity-meta-processor still see every
+ * claims any annotation, so error-prone, nullaway, and introspection-processor still see every
  * element in the same round.
  *
  * <p>Only opted-in modules (see the parent's {@code codemap-processing} profile, activated by a

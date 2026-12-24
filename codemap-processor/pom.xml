@@ -3,8 +3,8 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>com.loudsight.meta</groupId>
-    <artifactId>entity-meta-generator</artifactId>
+    <groupId>com.loudsight.introspection</groupId>
+    <artifactId>introspection</artifactId>
     <version>0.2.1-SNAPSHOT</version>
   </parent>
 
@@ -19,12 +19,12 @@
     (a `.codemap-enabled` marker file) - see that profile for why this is opt-in rather than
     mirroring entity-meta-processing's opt-out polarity.
 
-    Carries a `.no-entity-meta` marker for the same reason entity-meta-processor carries one on
+    Carries a `.no-entity-meta` marker for the same reason introspection-processor carries one on
     itself: without it, entity-meta-processing (opt-out, active by default) would put
-    entity-meta-processor on this module's own processor path. Since entity-meta-processor
-    depends on entity-meta-generator-lib, and any pilot module that opts into codemap-processing
+    introspection-processor on this module's own processor path. Since introspection-processor
+    depends on introspection-runtime, and any pilot module that opts into codemap-processing
     depends on this module, that closes a real reactor cycle the moment such a pilot module is
-    entity-meta-generator-lib itself (or anything else entity-meta-processor depends on).
+    introspection-runtime itself (or anything else introspection-processor depends on).
   </description>
 
   <dependencies>
@@ -44,7 +44,7 @@
         <configuration>
           <!--
             combine.children="append" keeps error_prone_core, inherited from the parent, on the
-            processor path alongside auto-service - see entity-meta-processor/pom.xml for the same
+            processor path alongside auto-service - see introspection-processor/pom.xml for the same
             pattern and why the default (replace) breaks the inherited -Xplugin:ErrorProne arg.
           -->
           <annotationProcessorPaths combine.children="append">
