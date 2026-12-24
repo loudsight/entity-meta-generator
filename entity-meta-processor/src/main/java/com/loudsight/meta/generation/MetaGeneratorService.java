@@ -195,7 +195,10 @@ public class MetaGeneratorService {
                                 if (returnType instanceof DeclaredType declaredReturnType) {
                                     returnTypeName = getEntityType(declaredReturnType);
                                 } else {
-                                    returnTypeName = new PrimitiveEntityTypeInfo(getTypeName(returnType.getKind().name()), returnType);
+                                    var arrayName = returnType instanceof ArrayType ? arrayTypeName(returnType) : null;
+                                    returnTypeName = new PrimitiveEntityTypeInfo(
+                                            arrayName != null ? arrayName : getTypeName(returnType.getKind().name()),
+                                            returnType);
                                 }
                                 var metaEntityMethodInfo = new EntityMethodInfo(
                                         method.getSimpleName().toString(),
@@ -235,12 +238,13 @@ public class MetaGeneratorService {
                                             metaEntityFieldInfo.getAnnotations()
                                     );
                                 }
-                                fields.put(metaEntityFieldInfo.getName(), metaEntityFieldInfo);
+                                fields.put(metaEntityFieldInfo.getName(),
+                                        withAccess(metaEntityFieldInfo, typeElement, variableElement, isRecord));
                             });
                 });
 
         return new MetaInfo(
-                typeName,
+                elementUtils.getBinaryName(typeElement).toString(),
                 simpleTypeName,
             typeElement.getTypeParameters().size(),
                 isEnum,
@@ -289,7 +293,12 @@ public class MetaGeneratorService {
             if (vType instanceof PrimitiveType primitiveType) {
                 type = new PrimitiveEntityTypeInfo(getTypeName(primitiveType.getKind().name()), primitiveType);
             } else {
-                throw new IllegalStateException("PrimitiveType or DeclaredType expected");
+                var arrayName = arrayTypeName(vType);
+                if (arrayName == null) {
+                    throw new IllegalStateException("Unsupported type " + vType + " of " + fieldName
+                            + ": only primitive, declared and array-of-those types are supported");
+                }
+                type = new PrimitiveEntityTypeInfo(arrayName, vType);
             }
         }
         //qualifiedName = getTypeName(qualifiedName)
@@ -309,6 +318,58 @@ public class MetaGeneratorService {
                 isCollection,
                 annotations
         );
+    }
+
+    /** The name of a primitive, declared or array type, e.g. {@code int[][]}; null for anything else. */
+    private String arrayTypeName(TypeMirror type) {
+        if (type instanceof ArrayType arrayType) {
+            var component = arrayTypeName(arrayType.getComponentType());
+            return component == null ? null : component + "[]";
+        }
+        if (type instanceof DeclaredType declaredType) {
+            return getTypeName(getQualifiedName((TypeElement) declaredType.asElement()));
+        }
+        return type.getKind().isPrimitive() ? type.getKind().name().toLowerCase(Locale.ROOT) : null;
+    }
+
+    /**
+     * Picks how the generated code reads (and, without a setter, writes) a field: an accessor the
+     * Meta class can call, else the field itself if it can see it, else nothing (reads are null).
+     */
+    private EntityVariableInfo withAccess(EntityVariableInfo info, TypeElement owner,
+                                          VariableElement field, boolean isRecord) {
+        var name = info.getName();
+        if (isRecord) {
+            return info.withAccess("entity." + name + "()", null);
+        }
+        var capitalised = name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1);
+        var candidates = info.getType().isBoolean()
+                ? List.of(name, "is" + capitalised, "get" + capitalised)
+                : List.of("get" + capitalised);
+        var accessors = ElementFilter.methodsIn(elementUtils.getAllMembers(owner))
+                .stream()
+                .filter(it -> it.getParameters().isEmpty() && it.getReturnType().getKind() != TypeKind.VOID)
+                .filter(it -> isVisibleFrom(owner, it))
+                .map(it -> it.getSimpleName().toString())
+                .collect(Collectors.toSet());
+        var accessor = candidates.stream().filter(accessors::contains).findFirst();
+        if (accessor.isPresent()) {
+            return info.withAccess("entity." + accessor.get() + "()", null);
+        }
+        if (!isVisibleFrom(owner, field)) {
+            return info.withAccess("null", null);
+        }
+        // a setter method, when there is one, still takes precedence over this
+        var write = field.getModifiers().contains(Modifier.FINAL) ? null : "entity." + name + " = value";
+        return info.withAccess("entity." + name, write);
+    }
+
+    private boolean isVisibleFrom(TypeElement from, Element member) {
+        if (member.getModifiers().contains(Modifier.PRIVATE)) {
+            return false;
+        }
+        return member.getModifiers().contains(Modifier.PUBLIC)
+                || elementUtils.getPackageOf(member).equals(elementUtils.getPackageOf(from));
     }
 
     private List<EntityAnnotationInfo> getAnnotations(Supplier<List<AnnotationMirror>> annotationSupplier) {

@@ -80,6 +80,19 @@ public final class IntrospectAnnotationProcessor
                         ANNOTATION_NAME,
                         "Only non-abstract classes are supported at this time");
             }
+            validateNesting(annotatedElement);
+        }
+    }
+
+    /** The generated classes are top-level, so they must be able to see and construct a nested type. */
+    private void validateNesting(Element element) throws BadAnnotationUsageException {
+        for (var it = element; it.getEnclosingElement() instanceof TypeElement; it = it.getEnclosingElement()) {
+            boolean isInner = it.getKind() == ElementKind.CLASS && !it.getModifiers().contains(Modifier.STATIC);
+            if (isInner || it.getModifiers().contains(Modifier.PRIVATE)) {
+                throw new BadAnnotationUsageException(element.getSimpleName().toString(),
+                        ANNOTATION_NAME,
+                        "A nested type must be static and not private");
+            }
         }
     }
 
@@ -90,7 +103,7 @@ public final class IntrospectAnnotationProcessor
             // Deliberately left out of the type index and the schema file: both list stored types.
             return new Model(type, annotation, null);
         }
-        introspectedTypes.add(type.getQualifiedName().toString());
+        introspectedTypes.add(processingEnv.getElementUtils().getBinaryName(type).toString());
 
         EntityMetaProcessor entityMetaProcessor = new EntityMetaProcessor(
                 processingEnv.getTypeUtils(),
