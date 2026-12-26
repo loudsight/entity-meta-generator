@@ -3,13 +3,13 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>com.loudsight.introspection</groupId>
-    <artifactId>introspection</artifactId>
+    <groupId>com.loudsight.prereflect</groupId>
+    <artifactId>prereflect</artifactId>
     <version>0.2.1-SNAPSHOT</version>
   </parent>
 
-  <artifactId>introspection-processor</artifactId>
-  <name>Loudsight introspection-processor</name>
+  <artifactId>prereflect-processor</artifactId>
+  <name>Loudsight prereflect-processor</name>
   <description>Annotation processor that generates Meta and Schema classes for @Introspect-annotated types</description>
   <packaging>jar</packaging>
 
@@ -28,8 +28,8 @@
     </dependency>
 
     <dependency>
-      <groupId>com.loudsight.introspection</groupId>
-      <artifactId>introspection-runtime</artifactId>
+      <groupId>com.loudsight.prereflect</groupId>
+      <artifactId>prereflect-runtime</artifactId>
       <version>${project.version}</version>
     </dependency>
 

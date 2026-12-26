@@ -3,20 +3,20 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>com.loudsight.introspection</groupId>
-    <artifactId>introspection</artifactId>
+    <groupId>com.loudsight.prereflect</groupId>
+    <artifactId>prereflect</artifactId>
     <version>0.2.1-SNAPSHOT</version>
   </parent>
 
-  <artifactId>introspection-processor-tests</artifactId>
+  <artifactId>prereflect-processor-tests</artifactId>
   <packaging>jar</packaging>
 
-  <name>Loudsight introspection-processor-tests</name>
+  <name>Loudsight prereflect-processor-tests</name>
 
   <dependencies>
     <dependency>
-      <groupId>com.loudsight.introspection</groupId>
-      <artifactId>introspection-processor</artifactId>
+      <groupId>com.loudsight.prereflect</groupId>
+      <artifactId>prereflect-processor</artifactId>
       <version>0.2.1-SNAPSHOT</version>
     </dependency>
   </dependencies>
@@ -27,7 +27,7 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
         <!--
-          Unlike its siblings this module genuinely needs introspection-processor on the processor
+          Unlike its siblings this module genuinely needs prereflect-processor on the processor
           path - exercising the processor is the point of it - and it cannot inherit that from the
           parent's entity-meta-processing profile, because .no-entity-meta here keeps the profile
           off so the rest of this tree can bootstrap.
@@ -39,8 +39,8 @@
         <configuration>
           <annotationProcessorPaths combine.children="append">
             <path>
-              <groupId>com.loudsight.introspection</groupId>
-              <artifactId>introspection-processor</artifactId>
+              <groupId>com.loudsight.prereflect</groupId>
+              <artifactId>prereflect-processor</artifactId>
               <version>${project.version}</version>
             </path>
           </annotationProcessorPaths>

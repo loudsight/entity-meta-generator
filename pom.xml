@@ -15,12 +15,12 @@
         <auto-service.version>1.0.1</auto-service.version>
     </properties>
 
-    <groupId>com.loudsight.introspection</groupId>
+    <groupId>com.loudsight.prereflect</groupId>
     <version>0.2.1-SNAPSHOT</version>
-    <artifactId>introspection</artifactId>
+    <artifactId>prereflect</artifactId>
     <packaging>pom</packaging>
 
-    <name>Loudsight Entity Meta Generator</name>
+    <name>Loudsight Prereflect</name>
     <description>Annotation processors that generate Meta and Schema classes for @Introspect-annotated types</description>
     <url>https://loudsight.com/</url>
 
@@ -41,15 +41,15 @@
     </developers>
 
     <scm>
-        <connection>scm:git:https://github.com/loudsight/entity-meta-generator.git</connection>
-        <developerConnection>scm:git:ssh://git@github.com/loudsight/entity-meta-generator.git</developerConnection>
-        <url>https://github.com/loudsight/entity-meta-generator</url>
+        <connection>scm:git:https://github.com/loudsight/prereflect.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/loudsight/prereflect.git</developerConnection>
+        <url>https://github.com/loudsight/prereflect</url>
     </scm>
 
     <modules>
-        <module>introspection-runtime</module>
-        <module>introspection-processor</module>
-        <module>introspection-processor-tests</module>
+        <module>prereflect-runtime</module>
+        <module>prereflect-processor</module>
+        <module>prereflect-processor-tests</module>
         <module>codemap-processor</module>
     </modules>
 </project>
