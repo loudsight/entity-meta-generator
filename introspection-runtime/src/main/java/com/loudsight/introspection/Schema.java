@@ -69,8 +69,7 @@ public record Schema(
      * a field added, removed or retyped, an id or transient flag flipped, a supertype change -
      * produces a different one. persistence-server compares the fingerprint a connecting client
      * registers against the one the stored data was written under, to detect (and reject, not
-     * migrate) a schema/data mismatch. See
-     * {@code kb/issues/persistence-schema-registry-lost-on-restart.md}.
+     * migrate) a schema/data mismatch.
      * @return lowercase-hex SHA-256 of this schema's canonical shape
      */
     public String fingerprint() {
