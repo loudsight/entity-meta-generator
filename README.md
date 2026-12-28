@@ -30,12 +30,12 @@ With Maven:
     <dependency>
         <groupId>com.loudsight.prereflect</groupId>
         <artifactId>prereflect-runtime</artifactId>
-        <version>0.2.1-SNAPSHOT</version>
+        <version>0.1.0-SNAPSHOT</version>
     </dependency>
     <dependency>
         <groupId>com.loudsight.prereflect</groupId>
         <artifactId>prereflect-processor</artifactId>
-        <version>0.2.1-SNAPSHOT</version>
+        <version>0.1.0-SNAPSHOT</version>
         <scope>provided</scope>
     </dependency>
 </dependencies>
@@ -59,8 +59,8 @@ With Gradle:
 
 ```kotlin
 dependencies {
-    implementation("com.loudsight.prereflect:prereflect-runtime:0.2.1-SNAPSHOT")
-    annotationProcessor("com.loudsight.prereflect:prereflect-processor:0.2.1-SNAPSHOT")
+    implementation("com.loudsight.prereflect:prereflect-runtime:0.1.0-SNAPSHOT")
+    annotationProcessor("com.loudsight.prereflect:prereflect-processor:0.1.0-SNAPSHOT")
 }
 ```
 
