@@ -118,7 +118,7 @@ public enum IntrospectedType {
      * @param code the byte code
      * @return the IntrospectedType
      */
-    public static IntrospectedType getEntityType(byte code) {
+    public static IntrospectedType getIntrospectedType(byte code) {
         var res = codeToEntityType.get(code);
 
         if (res == null) {

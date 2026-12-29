@@ -74,7 +74,7 @@ public class MetaInfo {
         return fields;
     }
 
-    public List<IntrospectedVariableInfo> getSortedEntityFieldInfos() {
+    public List<IntrospectedVariableInfo> getSortedVariableInfos() {
         return fields
                 .stream()
                 .sorted((o1, o2) -> o1.getName().compareTo(o2.getName())).collect(Collectors.toList());

@@ -42,7 +42,7 @@ public class IntrospectedConstructor {
      * Gets the constructor parameters.
      * @return list of parameters
      */
-    public List<IntrospectedParameter> getEntityParameters() {
+    public List<IntrospectedParameter> getParameters() {
         return entityParameters;
     }
 }

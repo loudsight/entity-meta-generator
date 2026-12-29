@@ -33,8 +33,8 @@ public abstract class CollectionIntrospectedTransform<T extends Collection<?>> e
         var size = readInt(bytes);
 
         return newCollection(size, it -> {
-            var entityType1 = IntrospectedType.getEntityType(bytes.next());
-            var transform = IntrospectedTransforms.getInstance().getEntityTransform(entityType1);
+            var entityType1 = IntrospectedType.getIntrospectedType(bytes.next());
+            var transform = IntrospectedTransforms.getInstance().getTransform(entityType1);
             return transform.deserializeEntity(bytes);
         });
     }

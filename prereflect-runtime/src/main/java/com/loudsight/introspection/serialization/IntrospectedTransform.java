@@ -197,7 +197,7 @@ public abstract class IntrospectedTransform<T> {
                 bytes.add(IntrospectedType.NULL.getCode());
                 return;
             }
-            IntrospectedTransform<T> entityTransform =  IntrospectedTransforms.getInstance().getEntityTransform(entity);
+            IntrospectedTransform<T> entityTransform =  IntrospectedTransforms.getInstance().getTransform(entity);
 
             if (entityTransform != null) {
                 entityTransform.serializeEntity(entity, bytes);
@@ -295,8 +295,8 @@ public abstract class IntrospectedTransform<T> {
      */
     @SuppressWarnings("TypeParameterUnusedInFormals")
     public static <T> T deserialize(Iterator<Byte> bytes) {
-            var entityType = IntrospectedType.getEntityType(bytes.next());
-            var entityTransform = IntrospectedTransforms.getInstance().getEntityTransform(entityType);
+            var entityType = IntrospectedType.getIntrospectedType(bytes.next());
+            var entityTransform = IntrospectedTransforms.getInstance().getTransform(entityType);
 
             return ClassHelper.uncheckedCast(entityTransform.deserializeEntity(bytes));
         }
@@ -318,8 +318,8 @@ public abstract class IntrospectedTransform<T> {
             }
             byte entityTypeByte = countingIterator.next();
             
-            var entityType = IntrospectedType.getEntityType(entityTypeByte);
-            var entityTransform = IntrospectedTransforms.getInstance().getEntityTransform(entityType);
+            var entityType = IntrospectedType.getIntrospectedType(entityTypeByte);
+            var entityTransform = IntrospectedTransforms.getInstance().getTransform(entityType);
             
             // Try to deserialize the entity
             T entity = ClassHelper.uncheckedCast(entityTransform.deserializeEntity(countingIterator));
