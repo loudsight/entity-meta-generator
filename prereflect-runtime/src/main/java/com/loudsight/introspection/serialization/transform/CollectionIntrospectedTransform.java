@@ -16,7 +16,7 @@ public abstract class CollectionIntrospectedTransform<T extends Collection<?>> e
 
     abstract T newCollection(int size, Function<Integer, Object> init);
 
-    @Override public void serializeEntity( T entity, List<Byte> bytes) {
+    @Override public void serializeValue( T entity, List<Byte> bytes) {
         bytes.add(entityType.getCode());
         writeInt(entity.size(), bytes);
 
@@ -29,13 +29,13 @@ public abstract class CollectionIntrospectedTransform<T extends Collection<?>> e
         });
     }
 
-    @Override public T  deserializeEntity(Iterator<Byte> bytes) {
+    @Override public T  deserializeValue(Iterator<Byte> bytes) {
         var size = readInt(bytes);
 
         return newCollection(size, it -> {
             var entityType1 = IntrospectedType.getIntrospectedType(bytes.next());
             var transform = IntrospectedTransforms.getInstance().getTransform(entityType1);
-            return transform.deserializeEntity(bytes);
+            return transform.deserializeValue(bytes);
         });
     }
 }

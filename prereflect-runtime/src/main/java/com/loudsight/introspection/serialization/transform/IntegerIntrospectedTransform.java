@@ -20,12 +20,12 @@ public final class IntegerIntrospectedTransform extends IntrospectedTransform<In
     }
 
 
-    @Override public void serializeEntity( Integer entity, List<Byte> bytes) {
+    @Override public void serializeValue( Integer entity, List<Byte> bytes) {
         bytes.add(IntrospectedType.INTEGER.getCode());
         writeInt(entity, bytes);
     }
 
-    @Override public Integer  deserializeEntity(Iterator<Byte> bytes) {
+    @Override public Integer  deserializeValue(Iterator<Byte> bytes) {
         return readInt(bytes);
     }
 }

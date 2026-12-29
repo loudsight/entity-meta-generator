@@ -29,12 +29,12 @@ public final class ByteIntrospectedTransform extends IntrospectedTransform<Byte>
     }
 
 
-    @Override public void serializeEntity( Byte entity, List<Byte> bytes) {
+    @Override public void serializeValue( Byte entity, List<Byte> bytes) {
         bytes.add(IntrospectedType.BYTE.getCode());
         bytes.add(entity);
     }
 
-    @Override public Byte  deserializeEntity(Iterator<Byte> bytes) {
+    @Override public Byte  deserializeValue(Iterator<Byte> bytes) {
         return bytes.next();
     }
 }

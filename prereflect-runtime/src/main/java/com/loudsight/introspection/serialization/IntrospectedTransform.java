@@ -60,14 +60,14 @@ public abstract class IntrospectedTransform<T> {
      * @param entity the entity to serialize
      * @param bytes the list to write bytes to
      */
-    public abstract void serializeEntity(T entity, List<Byte> bytes);
+    public abstract void serializeValue(T entity, List<Byte> bytes);
 
     /**
      * Deserializes an entity from an iterator of bytes.
      * @param bytes the iterator of bytes
      * @return the deserialized entity
      */
-    public abstract T deserializeEntity(Iterator<Byte> bytes);
+    public abstract T deserializeValue(Iterator<Byte> bytes);
 
     /**
      * Writes a string to the byte list.
@@ -200,7 +200,7 @@ public abstract class IntrospectedTransform<T> {
             IntrospectedTransform<T> entityTransform =  IntrospectedTransforms.getInstance().getTransform(entity);
 
             if (entityTransform != null) {
-                entityTransform.serializeEntity(entity, bytes);
+                entityTransform.serializeValue(entity, bytes);
             } else {
                 throw new IllegalStateException("No transformer found for " + entity.getClass());
             }
@@ -298,7 +298,7 @@ public abstract class IntrospectedTransform<T> {
             var entityType = IntrospectedType.getIntrospectedType(bytes.next());
             var entityTransform = IntrospectedTransforms.getInstance().getTransform(entityType);
 
-            return ClassHelper.uncheckedCast(entityTransform.deserializeEntity(bytes));
+            return ClassHelper.uncheckedCast(entityTransform.deserializeValue(bytes));
         }
     
     /**
@@ -322,7 +322,7 @@ public abstract class IntrospectedTransform<T> {
             var entityTransform = IntrospectedTransforms.getInstance().getTransform(entityType);
             
             // Try to deserialize the entity
-            T entity = ClassHelper.uncheckedCast(entityTransform.deserializeEntity(countingIterator));
+            T entity = ClassHelper.uncheckedCast(entityTransform.deserializeValue(countingIterator));
             
             return FragmentResult.success(entity, countingIterator.getCount());
             

@@ -49,9 +49,9 @@ class TemporalIntrospectedTransformTest {
 
     private static Temporal roundTrip(Temporal entity) {
         List<Byte> bytes = new ArrayList<>();
-        TemporalIntrospectedTransform.getInstance().serializeEntity(entity, bytes);
+        TemporalIntrospectedTransform.getInstance().serializeValue(entity, bytes);
         var iterator = bytes.iterator();
-        iterator.next(); // discard the IntrospectedType.DATETIME code written by serializeEntity
-        return TemporalIntrospectedTransform.getInstance().deserializeEntity(iterator);
+        iterator.next(); // discard the IntrospectedType.DATETIME code written by serializeValue
+        return TemporalIntrospectedTransform.getInstance().deserializeValue(iterator);
     }
 }

@@ -29,7 +29,7 @@ public final class StringIntrospectedTransform extends IntrospectedTransform<Str
         super(IntrospectedType.STRING, String.class);
     }
     @Override
-    public void serializeEntity(String entity, List<Byte> bytes) {
+    public void serializeValue(String entity, List<Byte> bytes) {
         bytes.add(IntrospectedType.STRING.getCode());
         // The length counts the bytes that follow (UTF-8), not characters, so the reader stays aligned.
         var utf8 = entity.getBytes(StandardCharsets.UTF_8);
@@ -40,7 +40,7 @@ public final class StringIntrospectedTransform extends IntrospectedTransform<Str
     }
 
     @Override
-    public String deserializeEntity(Iterator<Byte> bytes) {
+    public String deserializeValue(Iterator<Byte> bytes) {
         return readStr(bytes);
     }
 

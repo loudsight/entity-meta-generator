@@ -20,12 +20,12 @@ public final class LongIntrospectedTransform extends IntrospectedTransform<Long>
     }
 
 
-    @Override public void serializeEntity( Long entity, List<Byte> bytes) {
+    @Override public void serializeValue( Long entity, List<Byte> bytes) {
         bytes.add(IntrospectedType.LONG.getCode());
         writeLong(entity, bytes);
     }
 
-    @Override public Long  deserializeEntity(Iterator<Byte> bytes) {
+    @Override public Long  deserializeValue(Iterator<Byte> bytes) {
         return readLong(bytes);
     }
 }

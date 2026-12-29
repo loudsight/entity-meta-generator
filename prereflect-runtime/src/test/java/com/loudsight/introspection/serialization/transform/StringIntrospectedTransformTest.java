@@ -30,13 +30,13 @@ class StringIntrospectedTransformTest {
         }
 
         @Override
-        public void serializeEntity(String entity, List<Byte> bytes) {
+        public void serializeValue(String entity, List<Byte> bytes) {
             writeStr(entity, bytes);
         }
 
         @Override
-        public String deserializeEntity(Iterator<Byte> bytes) {
-            return StringIntrospectedTransform.getInstance().deserializeEntity(bytes);
+        public String deserializeValue(Iterator<Byte> bytes) {
+            return StringIntrospectedTransform.getInstance().deserializeValue(bytes);
         }
 
         @Override
@@ -63,9 +63,9 @@ class StringIntrospectedTransformTest {
     void everyStringRoundTripsThroughTheStringTransform() {
         for (String text : STRINGS) {
             List<Byte> bytes = new ArrayList<>();
-            StringIntrospectedTransform.getInstance().serializeEntity(text, bytes);
+            StringIntrospectedTransform.getInstance().serializeValue(text, bytes);
 
-            assertEquals(text, StringIntrospectedTransform.getInstance().deserializeEntity(afterTypeCode(bytes)), text);
+            assertEquals(text, StringIntrospectedTransform.getInstance().deserializeValue(afterTypeCode(bytes)), text);
         }
     }
 
@@ -74,11 +74,11 @@ class StringIntrospectedTransformTest {
         Helpers helpers = new Helpers();
         for (String text : STRINGS) {
             List<Byte> bytes = new ArrayList<>();
-            StringIntrospectedTransform.getInstance().serializeEntity(text, bytes);
+            StringIntrospectedTransform.getInstance().serializeValue(text, bytes);
             helpers.int32(424242, bytes);
             Iterator<Byte> it = afterTypeCode(bytes);
 
-            assertEquals(text, StringIntrospectedTransform.getInstance().deserializeEntity(it), text);
+            assertEquals(text, StringIntrospectedTransform.getInstance().deserializeValue(it), text);
             assertEquals(424242, helpers.readInt32(it), "the field after \"" + text + "\"");
             assertFalse(it.hasNext());
         }
@@ -89,11 +89,11 @@ class StringIntrospectedTransformTest {
         Helpers helpers = new Helpers();
         for (String text : STRINGS) {
             List<Byte> bytes = new ArrayList<>();
-            helpers.serializeEntity(text, bytes);
+            helpers.serializeValue(text, bytes);
             helpers.int32(424242, bytes);
             Iterator<Byte> it = bytes.iterator();
 
-            assertEquals(text, helpers.deserializeEntity(it), text);
+            assertEquals(text, helpers.deserializeValue(it), text);
             assertEquals(424242, helpers.readInt32(it), "the field after \"" + text + "\"");
         }
     }
@@ -103,7 +103,7 @@ class StringIntrospectedTransformTest {
         Helpers helpers = new Helpers();
         for (String text : STRINGS) {
             List<Byte> bytes = new ArrayList<>();
-            helpers.serializeEntity(text, bytes);
+            helpers.serializeValue(text, bytes);
             Iterator<Byte> it = bytes.iterator();
 
             assertEquals(text.getBytes(StandardCharsets.UTF_8).length, helpers.readInt32(it), text);
@@ -113,7 +113,7 @@ class StringIntrospectedTransformTest {
     @Test
     void asciiKeepsTheOneByteForOneCharacterLayoutSoExistingDataStillReads() {
         List<Byte> bytes = new ArrayList<>();
-        StringIntrospectedTransform.getInstance().serializeEntity("abc", bytes);
+        StringIntrospectedTransform.getInstance().serializeValue("abc", bytes);
 
         assertEquals(List.of(IntrospectedType.STRING.getCode(), (byte) 3, (byte) 0, (byte) 0, (byte) 0,
                 (byte) 'a', (byte) 'b', (byte) 'c'), bytes);

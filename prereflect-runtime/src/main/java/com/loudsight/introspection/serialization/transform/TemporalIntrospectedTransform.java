@@ -24,7 +24,7 @@ public final class TemporalIntrospectedTransform extends IntrospectedTransform<T
 
 
     @Override
-    public void serializeEntity(Temporal entity, List<Byte> bytes) {
+    public void serializeValue(Temporal entity, List<Byte> bytes) {
         bytes.add(IntrospectedType.DATETIME.getCode());
         ZonedDateTime dt;
             // A ZonedDateTime carries a real offset, so it must be *converted* to UTC
@@ -47,7 +47,7 @@ public final class TemporalIntrospectedTransform extends IntrospectedTransform<T
         writeInt(nanos, bytes);
     }
 
-    @Override public Temporal  deserializeEntity(Iterator<Byte> bytes) {
+    @Override public Temporal  deserializeValue(Iterator<Byte> bytes) {
         var millis = readLong(bytes);
         var nanos = readInt(bytes);
 

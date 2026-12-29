@@ -22,7 +22,7 @@ public final class EnumIntrospectedTransform extends IntrospectedTransform<Objec
     }
 
 
-    @Override public void serializeEntity( Object entity, List<Byte> bytes) {
+    @Override public void serializeValue( Object entity, List<Byte> bytes) {
         bytes.add(IntrospectedType.ENUM.getCode());
 
         var meta = MetaRepository.getInstance().getMeta(entity.getClass());
@@ -31,7 +31,7 @@ public final class EnumIntrospectedTransform extends IntrospectedTransform<Objec
         writeStr(((Enum<?>)entity).name(), bytes);
     }
 
-    @Override public Object  deserializeEntity(Iterator<Byte> bytes) {
+    @Override public Object  deserializeValue(Iterator<Byte> bytes) {
         var typeName = readStr(bytes);
         var meta = MetaRepository.getInstance().<Enum<?>>getMeta(typeName);
         var enumName = readStr(bytes);
