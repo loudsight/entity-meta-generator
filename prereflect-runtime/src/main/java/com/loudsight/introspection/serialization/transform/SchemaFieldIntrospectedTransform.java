@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * Hand-written IntrospectedTransform for SchemaField.
- * SchemaField cannot carry a generated Meta (introspection-runtime cannot depend on its own
+ * SchemaField cannot carry a generated Meta (prereflect-runtime cannot depend on its own
  * annotation processor), so it is wire-serialized directly here, alongside the other hand-written
  * core-type transforms (e.g. TemporalIntrospectedTransform).
  */

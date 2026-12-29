@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * Hand-written IntrospectedTransform for Schema.
- * Schema cannot carry a generated Meta (introspection-runtime cannot depend on its own
+ * Schema cannot carry a generated Meta (prereflect-runtime cannot depend on its own
  * annotation processor), so it is wire-serialized directly here, alongside the other hand-written
  * core-type transforms (e.g. TemporalIntrospectedTransform). This is required for schema registration
  * (PersistenceApiClient sends List&lt;Schema&gt; over Aeron) to work at all.

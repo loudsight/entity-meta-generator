@@ -1,8 +1,8 @@
-# Loudsight Entity Meta Generator
+# Loudsight Prereflect
 
 ## Introduction
 
-The Loudsight Entity Meta Generator is an annotation processor that introspects Plain Old Java Objects (POJOs) annotated with `@com.loudsight.introspection.annotation.Introspect` and extracts metadata about the POJOs that'sthen used to generate classes implementing the `com.loudsight.introspection.Meta<T>` interface.
+Loudsight Prereflect is an annotation processor that introspects Plain Old Java Objects (POJOs) annotated with `@com.loudsight.introspection.annotation.Introspect` and extracts metadata about the POJOs that'sthen used to generate classes implementing the `com.loudsight.introspection.Meta<T>` interface.
 
 ## Purpose
 
@@ -28,14 +28,14 @@ With Maven:
 ```xml
 <dependencies>
     <dependency>
-        <groupId>com.loudsight.introspection</groupId>
-        <artifactId>introspection-runtime</artifactId>
-        <version>0.2.1-SNAPSHOT</version>
+        <groupId>com.loudsight.prereflect</groupId>
+        <artifactId>prereflect-runtime</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
     </dependency>
     <dependency>
-        <groupId>com.loudsight.introspection</groupId>
-        <artifactId>introspection-processor</artifactId>
-        <version>0.2.1-SNAPSHOT</version>
+        <groupId>com.loudsight.prereflect</groupId>
+        <artifactId>prereflect-processor</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
         <scope>provided</scope>
     </dependency>
 </dependencies>
@@ -59,8 +59,8 @@ With Gradle:
 
 ```kotlin
 dependencies {
-    implementation("com.loudsight.introspection:introspection-runtime:0.2.1-SNAPSHOT")
-    annotationProcessor("com.loudsight.introspection:introspection-processor:0.2.1-SNAPSHOT")
+    implementation("com.loudsight.prereflect:prereflect-runtime:0.1.0-SNAPSHOT")
+    annotationProcessor("com.loudsight.prereflect:prereflect-processor:0.1.0-SNAPSHOT")
 }
 ```
 
@@ -213,9 +213,9 @@ third column on comma.
 
 If you have issues or questions, you can seek assistance in the following ways:
 
-1. **Raise an Issue**: If you believe you've found a bug, have a feature request, or need help with something specific to the annotation processor, please visit the project's [GitHub Issues Page](https://github.com/loudsight/entity-meta-generator/issues). Here, you can search for existing issues or open a new one to report your problem or request assistance. Please provide as much detail as possible to help us understand the issue.
+1. **Raise an Issue**: If you believe you've found a bug, have a feature request, or need help with something specific to the annotation processor, please visit the project's [GitHub Issues Page](https://github.com/loudsight/prereflect/issues). Here, you can search for existing issues or open a new one to report your problem or request assistance. Please provide as much detail as possible to help us understand the issue.
 
-2. **Contribute a Patch**: Contributions to the project are welcome and greatly appreciated. If you have a solution to an existing issue or want to propose an enhancement, consider contributing code to the project. Please follow the project's [contribution guidelines](https://github.com/loudsight/entity-meta-generator/blob/master/CONTRIBUTING.md) for more information on how to get started.
+2. **Contribute a Patch**: Contributions to the project are welcome and greatly appreciated. If you have a solution to an existing issue or want to propose an enhancement, consider contributing code to the project. Please follow the project's [contribution guidelines](https://github.com/loudsight/prereflect/blob/master/CONTRIBUTING.md) for more information on how to get started.
 
 
 Feedback and contributions are welcome!

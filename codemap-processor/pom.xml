@@ -3,9 +3,9 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>com.loudsight.introspection</groupId>
-    <artifactId>introspection</artifactId>
-    <version>0.2.1-SNAPSHOT</version>
+    <groupId>com.loudsight.prereflect</groupId>
+    <artifactId>prereflect</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
   </parent>
 
   <artifactId>codemap-processor</artifactId>
@@ -19,12 +19,12 @@
     (a `.codemap-enabled` marker file) - see that profile for why this is opt-in rather than
     mirroring entity-meta-processing's opt-out polarity.
 
-    Carries a `.no-entity-meta` marker for the same reason introspection-processor carries one on
+    Carries a `.no-entity-meta` marker for the same reason prereflect-processor carries one on
     itself: without it, entity-meta-processing (opt-out, active by default) would put
-    introspection-processor on this module's own processor path. Since introspection-processor
-    depends on introspection-runtime, and any pilot module that opts into codemap-processing
+    prereflect-processor on this module's own processor path. Since prereflect-processor
+    depends on prereflect-runtime, and any pilot module that opts into codemap-processing
     depends on this module, that closes a real reactor cycle the moment such a pilot module is
-    introspection-runtime itself (or anything else introspection-processor depends on).
+    prereflect-runtime itself (or anything else prereflect-processor depends on).
   </description>
 
   <dependencies>
@@ -44,7 +44,7 @@
         <configuration>
           <!--
             combine.children="append" keeps error_prone_core, inherited from the parent, on the
-            processor path alongside auto-service - see introspection-processor/pom.xml for the same
+            processor path alongside auto-service - see prereflect-processor/pom.xml for the same
             pattern and why the default (replace) breaks the inherited -Xplugin:ErrorProne arg.
           -->
           <annotationProcessorPaths combine.children="append">

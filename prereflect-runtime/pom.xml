@@ -3,26 +3,26 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.loudsight.introspection</groupId>
-        <artifactId>introspection</artifactId>
-        <version>0.2.1-SNAPSHOT</version>
+        <groupId>com.loudsight.prereflect</groupId>
+        <artifactId>prereflect</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
     </parent>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
-    <artifactId>introspection-runtime</artifactId>
-    <version>0.2.1-SNAPSHOT</version>
+    <artifactId>prereflect-runtime</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
     <packaging>jar</packaging>
 
-    <name>Loudsight introspection-runtime</name>
+    <name>Loudsight prereflect-runtime</name>
 
     <dependencies>
         <dependency>
             <groupId>com.loudsight.useful</groupId>
             <artifactId>helper</artifactId>
-            <version>0.2.1-SNAPSHOT</version>
+            <version>0.3.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>org.agrona</groupId>
