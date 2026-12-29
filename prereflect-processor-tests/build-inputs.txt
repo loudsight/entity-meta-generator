@@ -1,0 +1,3 @@
+# Files outside this module that its build or tests read (ReadmeQuickStartTest compiles the README's blocks).
+# reuse: inputs-complete
+../README.md
