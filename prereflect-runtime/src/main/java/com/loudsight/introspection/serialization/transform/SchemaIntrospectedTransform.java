@@ -30,7 +30,7 @@ public final class SchemaIntrospectedTransform extends IntrospectedTransform<Sch
     }
 
     @Override
-    public void serializeEntity(Schema entity, List<Byte> bytes) {
+    public void serializeValue(Schema entity, List<Byte> bytes) {
         bytes.add(IntrospectedType.SCHEMA.getCode());
         serialize(entity.typeName(), bytes);
         serialize(entity.packageName(), bytes);
@@ -42,7 +42,7 @@ public final class SchemaIntrospectedTransform extends IntrospectedTransform<Sch
     }
 
     @Override
-    public Schema deserializeEntity(Iterator<Byte> bytes) {
+    public Schema deserializeValue(Iterator<Byte> bytes) {
         String typeName = deserialize(bytes);
         String packageName = deserialize(bytes);
         String simpleTypeName = deserialize(bytes);

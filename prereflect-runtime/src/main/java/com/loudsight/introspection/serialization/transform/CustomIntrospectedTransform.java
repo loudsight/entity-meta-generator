@@ -40,11 +40,11 @@ public final class CustomIntrospectedTransform extends IntrospectedTransform<Obj
     }
 
 
-    @Override public void serializeEntity( Object entity, List<Byte> bytes) {
-        serializeEntityX(entity, bytes);
+    @Override public void serializeValue( Object entity, List<Byte> bytes) {
+        serializeValueX(entity, bytes);
     }
 
-    private <T> void serializeEntityX(T entity, List<Byte> bytes) {
+    private <T> void serializeValueX(T entity, List<Byte> bytes) {
         Set<Object> stack = SERIALIZATION_STACK.get();
         int depth = SERIALIZATION_DEPTH.get();
         
@@ -121,7 +121,7 @@ public final class CustomIntrospectedTransform extends IntrospectedTransform<Obj
         }
     }
 
-    @Override public Object  deserializeEntity(Iterator<Byte> bytes) {
+    @Override public Object  deserializeValue(Iterator<Byte> bytes) {
         var typeName = readStr(bytes);
         Meta<Object> meta = MetaRepository.getInstance().getMeta(typeName);
         if (meta == null) {

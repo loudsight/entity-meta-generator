@@ -15,15 +15,15 @@ public class LongIntrospectedTransformTest extends NumberIntrospectedTransformTe
 
 
     @Override
-    protected Iterable<Byte> serializeEntity(Long entity) {
+    protected Iterable<Byte> serializeValue(Long entity) {
         ArrayList<Byte> bytes = new ArrayList<>();
-        LongIntrospectedTransform.getInstance().serializeEntity(entity, bytes);
+        LongIntrospectedTransform.getInstance().serializeValue(entity, bytes);
 
         return bytes;
     }
 
     @Override
-    protected Long deserializeEntity(Iterable<Byte> bytes) {
-        return LongIntrospectedTransform.getInstance().deserializeEntity(bytes.iterator());
+    protected Long deserializeValue(Iterable<Byte> bytes) {
+        return LongIntrospectedTransform.getInstance().deserializeValue(bytes.iterator());
     }
 }

@@ -28,7 +28,7 @@ public final class SchemaFieldIntrospectedTransform extends IntrospectedTransfor
     }
 
     @Override
-    public void serializeEntity(SchemaField entity, List<Byte> bytes) {
+    public void serializeValue(SchemaField entity, List<Byte> bytes) {
         bytes.add(IntrospectedType.SCHEMA_FIELD.getCode());
         serialize(entity.name(), bytes);
         serialize(entity.typeName(), bytes);
@@ -39,7 +39,7 @@ public final class SchemaFieldIntrospectedTransform extends IntrospectedTransfor
     }
 
     @Override
-    public SchemaField deserializeEntity(Iterator<Byte> bytes) {
+    public SchemaField deserializeValue(Iterator<Byte> bytes) {
         String name = deserialize(bytes);
         String typeName = deserialize(bytes);
         Boolean isEnum = deserialize(bytes);

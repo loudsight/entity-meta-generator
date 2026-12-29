@@ -13,14 +13,14 @@ public class IntegerIntrospectedTransformTest extends NumberIntrospectedTransfor
 
 
     @Override
-    protected Iterable<Byte> serializeEntity(Integer entity) {
+    protected Iterable<Byte> serializeValue(Integer entity) {
         var bytes = new ArrayList<Byte>();
-        IntegerIntrospectedTransform.getInstance().serializeEntity(entity, bytes);
+        IntegerIntrospectedTransform.getInstance().serializeValue(entity, bytes);
         return bytes;
     }
 
     @Override
-    protected Integer deserializeEntity(Iterable<Byte> bytes) {
-        return IntegerIntrospectedTransform.getInstance().deserializeEntity(bytes.iterator());
+    protected Integer deserializeValue(Iterable<Byte> bytes) {
+        return IntegerIntrospectedTransform.getInstance().deserializeValue(bytes.iterator());
     }
 }

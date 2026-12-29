@@ -20,12 +20,12 @@ public final class DoubleIntrospectedTransform extends IntrospectedTransform<Dou
     }
 
 
-    @Override public void serializeEntity( Double entity, List<Byte> bytes) {
+    @Override public void serializeValue( Double entity, List<Byte> bytes) {
         bytes.add(IntrospectedType.DOUBLE.getCode());
         writeLong(Double.doubleToRawLongBits(entity), bytes);
     }
 
-    @Override public Double  deserializeEntity(Iterator<Byte> bytes) {
+    @Override public Double  deserializeValue(Iterator<Byte> bytes) {
         var doubleBits = readLong(bytes);
 
         return Double.longBitsToDouble(doubleBits);

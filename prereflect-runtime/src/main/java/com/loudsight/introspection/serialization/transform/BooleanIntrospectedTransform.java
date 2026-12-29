@@ -29,7 +29,7 @@ private static final class BooleanEntityTransformHolder {
     }
 
     @Override
-    public void serializeEntity(Boolean entity, List<Byte> bytes) {
+    public void serializeValue(Boolean entity, List<Byte> bytes) {
         bytes.add(IntrospectedType.BOOLEAN.getCode());
         if (entity) {
             bytes.add(Integer.valueOf(1).byteValue());
@@ -39,7 +39,7 @@ private static final class BooleanEntityTransformHolder {
     }
 
     @Override
-    public Boolean deserializeEntity(Iterator<Byte> bytes) {
+    public Boolean deserializeValue(Iterator<Byte> bytes) {
         return 1 - bytes.next() == 0;
     }
 }

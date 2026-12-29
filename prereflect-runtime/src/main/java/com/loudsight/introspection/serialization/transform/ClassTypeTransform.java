@@ -20,12 +20,12 @@ private static final class ClassTypeTransformHolder {
         super(IntrospectedType.CLASS, ClassHelper.<Class<Class<?>>>uncheckedCast(Class.class));
     }
 
-    @Override public void serializeEntity( Class<?> entity, List<Byte> bytes) {
+    @Override public void serializeValue( Class<?> entity, List<Byte> bytes) {
         bytes.add(IntrospectedType.CLASS.getCode());
         writeStr(entity.getName(), bytes);
     }
 
-    @Override public Class<?>  deserializeEntity(Iterator<Byte> bytes) {
+    @Override public Class<?>  deserializeValue(Iterator<Byte> bytes) {
         var className = readStr(bytes);
 
         try {

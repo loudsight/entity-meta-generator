@@ -15,9 +15,9 @@ abstract class NumberIntrospectedTransformTest<T extends Number> {
 
 
 
-    protected abstract Iterable<Byte> serializeEntity(T entity);
+    protected abstract Iterable<Byte> serializeValue(T entity);
 
-    protected abstract T deserializeEntity(Iterable<Byte> bytes);
+    protected abstract T deserializeValue(Iterable<Byte> bytes);
 
     @Test
     public void testExpectations() {
@@ -27,12 +27,12 @@ abstract class NumberIntrospectedTransformTest<T extends Number> {
     }
 
     protected void testValue(T expected) {
-        Iterable<Byte> bytes = serializeEntity(expected);
+        Iterable<Byte> bytes = serializeValue(expected);
         Iterator<Byte> it = bytes.iterator();
         it.next();
         it.remove();
         // Single-use Iterable that always hands back the same, already-advanced iterator.
-        T actual = deserializeEntity(() -> it);
+        T actual = deserializeValue(() -> it);
 
         assertEquals(expected, actual);
     }

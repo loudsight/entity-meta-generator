@@ -24,7 +24,7 @@ public final class MapIntrospectedTransform extends IntrospectedTransform<Map<?,
     }
 
 
-    @Override public void serializeEntity( Map<?, ?> entity, List<Byte> bytes) {
+    @Override public void serializeValue( Map<?, ?> entity, List<Byte> bytes) {
         bytes.add(IntrospectedType.MAP.getCode());
 
         var fieldBytes = new ArrayList<Byte>();
@@ -40,7 +40,7 @@ public final class MapIntrospectedTransform extends IntrospectedTransform<Map<?,
         bytes.addAll(fieldBytes);
     }
 
-    @Override public Map<?, ?>  deserializeEntity(Iterator<Byte> bytes) {
+    @Override public Map<?, ?>  deserializeValue(Iterator<Byte> bytes) {
         var fieldCount = readInt(bytes);
         var fieldMap = new HashMap<>();
 
