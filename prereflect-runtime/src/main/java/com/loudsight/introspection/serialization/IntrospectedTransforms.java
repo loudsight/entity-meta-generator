@@ -53,11 +53,11 @@ public final class IntrospectedTransforms {
         entityTransform.getTargetClass().forEach(targetClass -> classToEntityType.put(targetClass, entityTransform));
         entityTypeToEntityTransform.put(entityTransform.entityType, entityTransform);
     }
-    public <T> IntrospectedTransform<T> getEntityTransform(IntrospectedType entityType) {
+    public <T> IntrospectedTransform<T> getTransform(IntrospectedType entityType) {
         return ClassHelper.uncheckedCast(entityTypeToEntityTransform.get(entityType));
     }
 
-    public <T> IntrospectedTransform<T> getEntityTransform(Object entity) {
+    public <T> IntrospectedTransform<T> getTransform(Object entity) {
         if (entity == null) {
             return null;
         }
@@ -80,20 +80,20 @@ public final class IntrospectedTransforms {
         return null;
     }
 
-    public IntrospectedType getEntityType(Class<?> aClass, Object entity) {
+    public IntrospectedType getIntrospectedType(Class<?> aClass, Object entity) {
         if (aClass.isArray()) {
             return IntrospectedType.ARRAY;
         }
         if (isSubclassOf(aClass, Map.class) && ((Map<?, ?>)entity).containsKey("__className__")) {
             return IntrospectedType.CUSTOM;
         }
-        var x = getEntityTransform(entity);
+        var x = getTransform(entity);
         if (x == null || x.entityType == IntrospectedType.CUSTOM) {
             if (entity instanceof Enum<?>) {
                 return IntrospectedType.ENUM;
             }
             if (entity != null) {
-                x = getEntityTransform(entity);
+                x = getTransform(entity);
             }
             if (x == null) {
                 return IntrospectedType.CUSTOM;

@@ -71,7 +71,7 @@ public final class FragmentResult<T> {
      * Returns the deserialized entity.
      * @return the deserialized entity (null if not successful)
      */
-    public T getEntity() {
+    public T getValue() {
         return entity;
     }
     

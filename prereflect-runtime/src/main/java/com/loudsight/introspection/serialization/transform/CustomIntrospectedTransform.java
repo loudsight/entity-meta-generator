@@ -160,13 +160,13 @@ public final class CustomIntrospectedTransform extends IntrospectedTransform<Obj
 
         // Find constructor with fewest parameters
         var smallestConstructor = constructors.stream()
-                .min((a, b) -> Integer.compare(a.getEntityParameters().size(), b.getEntityParameters().size()))
+                .min((a, b) -> Integer.compare(a.getParameters().size(), b.getParameters().size()))
                 .orElse(null);
         if (smallestConstructor == null) {
             return meta.newInstance(fieldMap);
         }
 
-        var paramCount = smallestConstructor.getEntityParameters().size();
+        var paramCount = smallestConstructor.getParameters().size();
         var params = new Object[paramCount];
         java.util.Arrays.fill(params, null);
         return smallestConstructor.newInstance(params);

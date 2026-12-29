@@ -25,7 +25,7 @@ public final class IntrospectedInstantiator {
     private <T> Object[] getParameters(IntrospectedConstructor constructor,
                                   Map<String, IntrospectedField<T, ?>> fieldsMap,
                                   Map<String, ?> entityMap) {
-        return constructor.getEntityParameters()
+        return constructor.getParameters()
                 .stream()
             .map(it -> {
                 var fieldName = it.name();
@@ -68,7 +68,7 @@ public final class IntrospectedInstantiator {
         if (size == 0) {
             var c = constructors
                     .stream()
-                    .filter(it -> it.getEntityParameters().isEmpty())
+                    .filter(it -> it.getParameters().isEmpty())
                     .toList();
 
             if (!c.isEmpty()) {
@@ -92,7 +92,7 @@ public final class IntrospectedInstantiator {
         // Try no-arg constructor
         c = constructors
                 .stream()
-                .filter(it -> it.getEntityParameters().isEmpty())
+                .filter(it -> it.getParameters().isEmpty())
                 .toList();
 
         if (c.isEmpty()) {
@@ -125,7 +125,7 @@ public final class IntrospectedInstantiator {
                                      Map<String, ?> paramsMap) {
         paramsMap.entrySet().stream()
                 .filter(e -> fieldsMap.containsKey(e.getKey()) && fieldsMap.get(e.getKey()).setter() != null)
-                .filter(e -> !constructor.getEntityParameters().stream().map(IntrospectedParameter::name).toList().contains(e.getKey()))
+                .filter(e -> !constructor.getParameters().stream().map(IntrospectedParameter::name).toList().contains(e.getKey()))
                 .forEach(e -> {
                     var field = fieldsMap.get(e.getKey());
                     Object convertedValue;
@@ -159,7 +159,7 @@ public final class IntrospectedInstantiator {
         try {
             return constructor.newInstance(values);
         } catch (ClassCastException e) {
-            var declared = constructor.getEntityParameters();
+            var declared = constructor.getParameters();
             for (int i = 0; i < values.length; i++) {
                 var type = declared.get(i).parameterType();
                 if (values[i] != null && !boxed(type).isInstance(values[i])) {
@@ -215,9 +215,9 @@ public final class IntrospectedInstantiator {
                                                       Map<String, ?> fieldsMap, int size, boolean exactMatch) {
         return constructors
                 .stream()
-                .filter(it -> !it.getEntityParameters().isEmpty() && fieldsMap.keySet().containsAll(it.getEntityParameters().stream().map(IntrospectedParameter::name).toList()))
-                .filter(it -> exactMatch ? it.getEntityParameters().size() >= size : it.getEntityParameters().size() < size)
-                .sorted((a, b) -> Integer.compare(b.getEntityParameters().size(), a.getEntityParameters().size()))
+                .filter(it -> !it.getParameters().isEmpty() && fieldsMap.keySet().containsAll(it.getParameters().stream().map(IntrospectedParameter::name).toList()))
+                .filter(it -> exactMatch ? it.getParameters().size() >= size : it.getParameters().size() < size)
+                .sorted((a, b) -> Integer.compare(b.getParameters().size(), a.getParameters().size()))
                 .toList();
     }
 
