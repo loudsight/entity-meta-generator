@@ -11,6 +11,7 @@ import java.util.NoSuchElementException;
 import com.loudsight.useful.helper.ClassHelper;
 import com.loudsight.useful.helper.logging.LoggingHelper;
 import org.agrona.DirectBuffer;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Abstract base class for entity serialization and deserialization.
@@ -192,7 +193,7 @@ public abstract class IntrospectedTransform<T> {
          * @param entity the entity to serialize
          * @param bytes the byte list
          */
-        public static <T> void serialize(T entity, List<Byte> bytes) {
+        public static <T> void serialize(@Nullable T entity, List<Byte> bytes) {
             if (entity == null) {
                 bytes.add(IntrospectedType.NULL.getCode());
                 return;

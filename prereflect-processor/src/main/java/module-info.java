@@ -4,6 +4,7 @@ module com.loudsight.introspection.processor {
     requires com.loudsight.introspection;
     requires com.squareup.javapoet;
     requires static com.google.auto.service;
+    requires static org.jspecify;
     requires static com.github.spotbugs.annotations;
 
     provides javax.annotation.processing.Processor

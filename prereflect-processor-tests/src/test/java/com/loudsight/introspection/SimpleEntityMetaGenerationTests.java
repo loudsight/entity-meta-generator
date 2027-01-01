@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Collection;
 import java.util.Map;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -20,7 +21,7 @@ public class SimpleEntityMetaGenerationTests {
     @Test
     public void verifySimpleClassMetaLoadedFromRepository() {
         // The Meta class should have been generated and MetaRepository should load it
-        Meta<SimpleClass> meta = MetaRepository.getInstance().getMeta(SimpleClass.class);
+        Meta<SimpleClass> meta = Objects.requireNonNull(MetaRepository.getInstance().getMeta(SimpleClass.class));
         
         assertNotNull(meta, "SimpleClassMeta should be generated and loadable");
         assertEquals(SimpleClass.class, meta.getTypeClass());
@@ -30,7 +31,7 @@ public class SimpleEntityMetaGenerationTests {
 
     @Test
     public void verifySimpleClassMetaProvideFields() {
-        Meta<SimpleClass> meta = MetaRepository.getInstance().getMeta(SimpleClass.class);
+        Meta<SimpleClass> meta = Objects.requireNonNull(MetaRepository.getInstance().getMeta(SimpleClass.class));
         
         assertNotNull(meta);
         
@@ -49,7 +50,7 @@ public class SimpleEntityMetaGenerationTests {
 
     @Test
     public void verifySimpleClassMetaCanConvertToMap() {
-        Meta<SimpleClass> meta = MetaRepository.getInstance().getMeta(SimpleClass.class);
+        Meta<SimpleClass> meta = Objects.requireNonNull(MetaRepository.getInstance().getMeta(SimpleClass.class));
         
         SimpleClass instance = new SimpleClass();
         instance.setI(42);

@@ -1,5 +1,7 @@
 package com.loudsight.introspection.serialization;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Result of fragment-based deserialization.
  * @param <T> the type of the deserialized entity
@@ -19,10 +21,10 @@ public final class FragmentResult<T> {
     }
     
     private final Status status;
-    private final T entity;
+    private final @Nullable T entity;
     private final int bytesConsumed;
-    
-    private FragmentResult(Status status, T entity, int bytesConsumed) {
+
+    private FragmentResult(Status status, @Nullable T entity, int bytesConsumed) {
         this.status = status;
         this.entity = entity;
         this.bytesConsumed = bytesConsumed;
@@ -71,7 +73,7 @@ public final class FragmentResult<T> {
      * Returns the deserialized entity.
      * @return the deserialized entity (null if not successful)
      */
-    public T getValue() {
+    public @Nullable T getValue() {
         return entity;
     }
     

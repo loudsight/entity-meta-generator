@@ -29,6 +29,7 @@ import javax.lang.model.util.Elements;
 import javax.lang.model.util.Types;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.TreeMap;
 
 /**
@@ -98,7 +99,7 @@ public final class ClassMembers {
     }
 
     private boolean isListed(ExecutableElement method) {
-        var owner = ((TypeElement) method.getEnclosingElement()).getQualifiedName().toString();
+        var owner = ((TypeElement) Objects.requireNonNull(method.getEnclosingElement())).getQualifiedName().toString();
         if (!method.getModifiers().contains(Modifier.PUBLIC)
                 || method.getModifiers().contains(Modifier.STATIC)
                 || owner.startsWith("java.") || owner.startsWith("kotlin.")) {

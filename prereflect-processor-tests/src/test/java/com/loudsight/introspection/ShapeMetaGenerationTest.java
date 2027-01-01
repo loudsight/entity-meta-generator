@@ -6,6 +6,7 @@ import com.loudsight.introspection.fixtures.shapes.Outer;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -31,8 +32,8 @@ public class ShapeMetaGenerationTest {
 
         assertArrayEquals(numbers, entity.getNumbers());
         assertArrayEquals(grid, entity.getGrid());
-        assertEquals(int[].class, meta.getFieldByName("numbers").typeClass());
-        assertEquals(String[][].class, meta.getFieldByName("grid").typeClass());
+        assertEquals(int[].class, Objects.requireNonNull(meta.getFieldByName("numbers")).typeClass());
+        assertEquals(String[][].class, Objects.requireNonNull(meta.getFieldByName("grid")).typeClass());
     }
 
     @Test

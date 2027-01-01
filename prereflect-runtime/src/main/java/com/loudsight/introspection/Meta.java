@@ -9,6 +9,7 @@ import com.loudsight.introspection.model.IntrospectedAnnotation;
 import com.loudsight.introspection.model.IntrospectedConstructor;
 import com.loudsight.introspection.model.IntrospectedField;
 import com.loudsight.introspection.model.IntrospectedMethod;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Interface for entity metadata and reflection.
@@ -100,9 +101,9 @@ public interface Meta<T> {
     /**
      * Gets a field by name.
      * @param name the field name
-     * @return the field
+     * @return the field, or null if not found
      */
-    IntrospectedField<T, ?> getFieldByName(String name);
+    @Nullable IntrospectedField<T, ?> getFieldByName(String name);
 
     /**
      * Gets all ID fields (fields annotated with @Id).

@@ -4,6 +4,7 @@ import com.loudsight.introspection.model.IntrospectedAnnotation;
 import com.loudsight.introspection.model.IntrospectedConstructor;
 import com.loudsight.introspection.model.IntrospectedField;
 import com.loudsight.introspection.model.IntrospectedMethod;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -83,7 +84,7 @@ public abstract class DefaultMeta<T> implements Meta<T> {
     }
 
     @Override
-    public final IntrospectedField<T, ?> getFieldByName(String name) {
+    public final @Nullable IntrospectedField<T, ?> getFieldByName(String name) {
         return fieldMap.get(name);
     }
     // TODO: Implement getMethod when needed

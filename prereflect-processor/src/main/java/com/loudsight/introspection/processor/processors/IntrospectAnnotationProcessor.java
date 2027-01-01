@@ -16,6 +16,7 @@ import com.loudsight.introspection.processor.model.SchemaSourceCodeGenerator;
 
 import com.google.auto.service.AutoService;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.jspecify.annotations.Nullable;
 
 import javax.annotation.processing.Processor;
 import javax.annotation.processing.RoundEnvironment;
@@ -40,7 +41,7 @@ import java.util.stream.Collectors;
 public final class IntrospectAnnotationProcessor
         extends AbstractAnnotationProcessor<Introspect, IntrospectAnnotationProcessor.Model> {
     /** One annotated type; {@code entity} is null for an interface. */
-    record Model(TypeElement type, Introspect annotation, MetaInfo entity) {
+    record Model(TypeElement type, Introspect annotation, @Nullable MetaInfo entity) {
     }
 
     private static final String ANNOTATION_NAME = Introspect.class.getSimpleName();

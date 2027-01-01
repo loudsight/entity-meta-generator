@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -108,7 +109,7 @@ class IntrospectSchemasFileTest {
             assertEquals(runtimeFieldNames(typeName), fromFile, typeName);
             assertEquals(String.join(",", runtimeFieldNames(typeName)), columns[2], typeName);
         });
-        assertTrue(!fieldNamesColumn(rows.get(SimpleClass.class.getName())[2]).isEmpty(),
+        assertTrue(!fieldNamesColumn(Objects.requireNonNull(rows.get(SimpleClass.class.getName()))[2]).isEmpty(),
                 "a fixture with fields lists them");
     }
 }

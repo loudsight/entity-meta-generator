@@ -19,6 +19,7 @@ import javax.lang.model.util.ElementFilter;
 import javax.lang.model.util.Elements;
 import javax.lang.model.util.Types;
 import java.util.Locale;
+import org.jspecify.annotations.Nullable;
 
 public class MetaGeneratorService {
 
@@ -162,7 +163,7 @@ public class MetaGeneratorService {
                     // constructors
                     ElementFilter.constructorsIn(k.getEnclosedElements())
                             .stream()
-                            .filter(it -> it.getEnclosingElement().equals(typeElement))
+                            .filter(it -> typeElement.equals(it.getEnclosingElement()))
                             .forEach(constructor -> {
                                 List<IntrospectedVariableInfo> parameters = constructor.getParameters()
                                         .stream()
@@ -177,7 +178,7 @@ public class MetaGeneratorService {
                             .filter(method -> {
                                         var methodName = method.getSimpleName().toString();
                                         var declaringClassType = getDeclaringClassMethod(
-                                                (TypeElement) method.getEnclosingElement(),
+                                                (TypeElement) Objects.requireNonNull(method.getEnclosingElement()),
                                                 methodName
                                         );
                                         if (declaringClassType == null) {
@@ -326,7 +327,7 @@ public class MetaGeneratorService {
     }
 
     /** The name of a primitive, declared or array type, e.g. {@code int[][]}; null for anything else. */
-    private String arrayTypeName(TypeMirror type) {
+    private @Nullable String arrayTypeName(TypeMirror type) {
         if (type instanceof ArrayType arrayType) {
             var component = arrayTypeName(arrayType.getComponentType());
             return component == null ? null : component + "[]";
@@ -453,7 +454,7 @@ public class MetaGeneratorService {
                 Objects.equals(getQualifiedName(typeElement), "kotlin.Any");
     }
 
-    private List<TypeElement> getClassHierarchy(TypeElement aClass) {
+    private List<TypeElement> getClassHierarchy(@Nullable TypeElement aClass) {
         var classes = new ArrayList<TypeElement>();
 
         if (aClass == null) {
@@ -473,7 +474,7 @@ public class MetaGeneratorService {
         return classes;
     }
 
-    private TypeElement getDeclaringClassMethod(TypeElement theClass, String methodName) {
+    private @Nullable TypeElement getDeclaringClassMethod(TypeElement theClass, String methodName) {
         TypeElement retClass = null;
         if (theClass.getKind() == ElementKind.CLASS) {
             var superClass = theClass.getSuperclass();

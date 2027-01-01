@@ -17,6 +17,7 @@ import com.loudsight.introspection.serialization.transform.StringIntrospectedTra
 import com.loudsight.introspection.serialization.transform.TemporalIntrospectedTransform;
 import com.loudsight.introspection.MetaRepository;
 import com.loudsight.useful.helper.ClassHelper;
+import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -57,7 +58,7 @@ public final class IntrospectedTransforms {
         return ClassHelper.uncheckedCast(entityTypeToEntityTransform.get(entityType));
     }
 
-    public <T> IntrospectedTransform<T> getTransform(Object entity) {
+    public <T> @Nullable IntrospectedTransform<T> getTransform(@Nullable Object entity) {
         if (entity == null) {
             return null;
         }

@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -27,7 +28,7 @@ public class RecordMetaGenerationTests {
     @Test
     @DisplayName("Record Meta class is generated and loadable from MetaRepository")
     public void recordMetaLoadedFromRepository() {
-        Meta<SimpleRecord> meta = MetaRepository.getInstance().getMeta(SimpleRecord.class);
+        Meta<SimpleRecord> meta = Objects.requireNonNull(MetaRepository.getInstance().getMeta(SimpleRecord.class));
         
         assertNotNull(meta, "SimpleRecordMeta should be generated and loadable");
         assertEquals(SimpleRecord.class, meta.getTypeClass());
@@ -38,7 +39,7 @@ public class RecordMetaGenerationTests {
     @Test
     @DisplayName("Record Meta provides correct type information")
     public void recordMetaTypeInformation() {
-        Meta<SimpleRecord> meta = MetaRepository.getInstance().getMeta(SimpleRecord.class);
+        Meta<SimpleRecord> meta = Objects.requireNonNull(MetaRepository.getInstance().getMeta(SimpleRecord.class));
         
         assertNotNull(meta.getPackageName());
         assertEquals("SimpleRecord", meta.getSimpleTypeName());
@@ -48,7 +49,7 @@ public class RecordMetaGenerationTests {
     @Test
     @DisplayName("Record Meta introspects canonical constructor parameters as fields")
     public void recordMetaFields() {
-        Meta<SimpleRecord> meta = MetaRepository.getInstance().getMeta(SimpleRecord.class);
+        Meta<SimpleRecord> meta = Objects.requireNonNull(MetaRepository.getInstance().getMeta(SimpleRecord.class));
         
         Collection<IntrospectedField<SimpleRecord, ?>> fields = meta.getFields();
         assertNotNull(fields);
@@ -65,7 +66,7 @@ public class RecordMetaGenerationTests {
     @Test
     @DisplayName("Record Meta provides field map")
     public void recordMetaFieldMap() {
-        Meta<SimpleRecord> meta = MetaRepository.getInstance().getMeta(SimpleRecord.class);
+        Meta<SimpleRecord> meta = Objects.requireNonNull(MetaRepository.getInstance().getMeta(SimpleRecord.class));
         
         Map<String, IntrospectedField<SimpleRecord, ?>> fieldMap = meta.getFieldAsMap();
         assertNotNull(fieldMap);
@@ -76,7 +77,7 @@ public class RecordMetaGenerationTests {
     @Test
     @DisplayName("Record Meta can convert instance to map using accessor methods")
     public void recordMetaToMap() {
-        Meta<SimpleRecord> meta = MetaRepository.getInstance().getMeta(SimpleRecord.class);
+        Meta<SimpleRecord> meta = Objects.requireNonNull(MetaRepository.getInstance().getMeta(SimpleRecord.class));
         SimpleRecord record = new SimpleRecord(42, true);
         
         Map<String, Object> map = meta.toMap(record);
@@ -88,7 +89,7 @@ public class RecordMetaGenerationTests {
     @Test
     @DisplayName("Record Meta introspects constructors")
     public void recordMetaConstructors() {
-        Meta<SimpleRecord> meta = MetaRepository.getInstance().getMeta(SimpleRecord.class);
+        Meta<SimpleRecord> meta = Objects.requireNonNull(MetaRepository.getInstance().getMeta(SimpleRecord.class));
         
         List<IntrospectedConstructor> constructors = meta.getConstructors();
         assertNotNull(constructors);
@@ -98,7 +99,7 @@ public class RecordMetaGenerationTests {
     @Test
     @DisplayName("Record Meta handles different field values through toMap")
     public void recordMetaToMapVariousValues() {
-        Meta<SimpleRecord> meta = MetaRepository.getInstance().getMeta(SimpleRecord.class);
+        Meta<SimpleRecord> meta = Objects.requireNonNull(MetaRepository.getInstance().getMeta(SimpleRecord.class));
         
         SimpleRecord rec1 = new SimpleRecord(Integer.MIN_VALUE, false);
         Map<String, Object> map1 = meta.toMap(rec1);

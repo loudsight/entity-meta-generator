@@ -1,6 +1,7 @@
 package com.loudsight.introspection;
 
 import com.loudsight.useful.helper.ClassHelper;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -58,7 +59,7 @@ public final class MetaRepository {
         }
     }
 
-    public <T> Meta<T> getMeta(Class<T> aClass) {
+    public <T> @Nullable Meta<T> getMeta(Class<T> aClass) {
         try {
             return ClassHelper.uncheckedCast(metaByClass.computeIfAbsent(aClass, it -> {
                 var meta = loadMeta(aClass);
@@ -70,7 +71,7 @@ public final class MetaRepository {
         }
     }
 
-    public <T> Meta<T> getMeta(String typeName) {
+    public <T> @Nullable Meta<T> getMeta(String typeName) {
         try {
             return ClassHelper.uncheckedCast(metaByTypeName.computeIfAbsent(typeName, it -> {
                 var meta = loadMeta(typeName);

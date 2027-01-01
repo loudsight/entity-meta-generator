@@ -10,6 +10,7 @@ import com.loudsight.introspection.processor.MetaInfo;
 import com.loudsight.introspection.processor.writter.ClassMembers;
 import com.loudsight.useful.helper.ClassHelper;
 import com.squareup.javapoet.*;
+import org.jspecify.annotations.Nullable;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
 import javax.lang.model.element.Modifier;
@@ -42,7 +43,7 @@ public class MetaSourceCodeGenerator {
     private final ClassName metaClassType;
     private final TypeSpec.Builder metaClassBuilder;
 
-    private final ClassMembers members;
+    private final @Nullable ClassMembers members;
 
     public MetaSourceCodeGenerator(MetaInfo metaInfo) throws IOException {
         this(metaInfo, null);
@@ -52,7 +53,7 @@ public class MetaSourceCodeGenerator {
      * @param metaInfo the introspected type
      * @param members its method and annotation metadata, or null to leave both empty
      */
-    public MetaSourceCodeGenerator(MetaInfo metaInfo, ClassMembers members) throws IOException {
+    public MetaSourceCodeGenerator(MetaInfo metaInfo, @Nullable ClassMembers members) throws IOException {
         this.metaInfo = metaInfo;
         this.members = members;
         var names = metaInfo.sourceName().split("\\.", -1);

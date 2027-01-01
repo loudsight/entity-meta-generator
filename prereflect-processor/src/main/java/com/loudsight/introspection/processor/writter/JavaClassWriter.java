@@ -5,6 +5,7 @@ import com.loudsight.introspection.processor.model.MetaSourceCodeGenerator;
 import com.loudsight.introspection.processor.MetaInfo;
 import com.squareup.javapoet.JavaFile;
 import com.squareup.javapoet.TypeSpec;
+import org.jspecify.annotations.Nullable;
 
 import javax.annotation.processing.Filer;
 import javax.tools.JavaFileObject;
@@ -25,7 +26,7 @@ public class JavaClassWriter /*<T extends GeneratedClass>*/ {
         writeFile(metaInfo, null);
     }
 
-    void writeFile(MetaInfo metaInfo, ClassMembers members) throws ClassGenerationException {
+    void writeFile(MetaInfo metaInfo, @Nullable ClassMembers members) throws ClassGenerationException {
         try {
             MetaSourceCodeGenerator metaSourceCodeGenerator = new MetaSourceCodeGenerator(metaInfo, members);
             JavaFileObject generatedFile = filer.createSourceFile(metaInfo.typeName() + "Meta");

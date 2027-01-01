@@ -6,6 +6,7 @@ import com.loudsight.introspection.fixtures.shapes.DefaultedContract;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -16,10 +17,14 @@ public class IntrospectClazzTest {
     public void namedAndDefaultedFormsDescribeTheAnnotatedType() {
         var repository = MetaRepository.getInstance();
 
-        assertEquals(ArrayShapes.class, repository.getMeta(ArrayShapes.class).getTypeClass());
-        assertEquals(new Defaulted("a"), repository.getMeta(Defaulted.class).newInstance(Map.of("name", "a")));
+        assertEquals(ArrayShapes.class,
+                Objects.requireNonNull(repository.getMeta(ArrayShapes.class)).getTypeClass());
+        assertEquals(new Defaulted("a"),
+                Objects.requireNonNull(repository.getMeta(Defaulted.class)).newInstance(Map.of("name", "a")));
         assertEquals(Defaulted.Size.SMALL,
-                repository.getMeta(Defaulted.Size.class).newInstance(Map.of("name", "SMALL")));
-        assertEquals("greet", repository.getMeta(DefaultedContract.class).getMethods().getFirst().name());
+                Objects.requireNonNull(repository.getMeta(Defaulted.Size.class))
+                        .newInstance(Map.of("name", "SMALL")));
+        assertEquals("greet", Objects.requireNonNull(repository.getMeta(DefaultedContract.class))
+                .getMethods().getFirst().name());
     }
 }

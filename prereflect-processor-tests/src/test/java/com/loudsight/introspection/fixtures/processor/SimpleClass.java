@@ -1,6 +1,7 @@
 package com.loudsight.introspection.fixtures.processor;
 
 import com.loudsight.introspection.annotation.Introspect;
+import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.Objects;
 
@@ -8,8 +9,8 @@ import java.util.Objects;
 public class SimpleClass {
     private int i;
     private double d;
-    private String s;
-    private List<String> strings;
+    private @Nullable String s;
+    private @Nullable List<String> strings;
 
     public int getI() {
         return i;
@@ -27,19 +28,19 @@ public class SimpleClass {
         this.d = d;
     }
 
-    public String getS() {
+    public @Nullable String getS() {
         return s;
     }
 
-    public void setS(String s) {
+    public void setS(@Nullable String s) {
         this.s = s;
     }
 
-    public List<String> getStrings() {
+    public @Nullable List<String> getStrings() {
         return strings;
     }
 
-    public void setStrings(List<String> strings) {
+    public void setStrings(@Nullable List<String> strings) {
         this.strings = strings;
     }
 

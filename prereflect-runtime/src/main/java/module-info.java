@@ -2,6 +2,7 @@
 module com.loudsight.introspection {
     requires transitive com.loudsight.useful.helper;
     requires transitive org.agrona;
+    requires static transitive org.jspecify;
 
     exports com.loudsight.introspection;
     exports com.loudsight.introspection.annotation;
