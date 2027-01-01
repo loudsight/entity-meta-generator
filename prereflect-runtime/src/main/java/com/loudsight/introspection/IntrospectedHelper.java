@@ -40,7 +40,11 @@ public final class IntrospectedHelper {
     private static final MultiKeyMap<Class<?>, Class<?>, Converter<Object, ?>> converters = new MultiKeyMap<>();
 
     static {
-        converters.put(Integer.class, Long.class, it -> Long.valueOf((Integer)it));
+        converters.put(Integer.class, Long.class, IntrospectedHelper::toLong);
+    }
+
+    private static Long toLong(Object value) {
+        return ((Integer) value).longValue();
     }
 
     /**

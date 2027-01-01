@@ -5,7 +5,11 @@ import com.loudsight.introspection.annotation.Id;
 import com.loudsight.introspection.annotation.Transient;
 import com.loudsight.introspection.model.SchemaField;
 import com.loudsight.introspection.Schema;
-import com.squareup.javapoet.*;
+import com.squareup.javapoet.ClassName;
+import com.squareup.javapoet.CodeBlock;
+import com.squareup.javapoet.FieldSpec;
+import com.squareup.javapoet.MethodSpec;
+import com.squareup.javapoet.TypeSpec;
 
 import javax.lang.model.element.Modifier;
 import java.util.List;

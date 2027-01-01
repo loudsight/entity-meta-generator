@@ -10,11 +10,27 @@ import com.loudsight.introspection.processor.model.PrimitiveIntrospectedTypeInfo
 import com.loudsight.introspection.annotation.Transient;
 import com.loudsight.useful.helper.ClassHelper;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import javax.lang.model.element.*;
-import javax.lang.model.type.*;
+import javax.lang.model.element.AnnotationMirror;
+import javax.lang.model.element.Element;
+import javax.lang.model.element.ElementKind;
+import javax.lang.model.element.ExecutableElement;
+import javax.lang.model.element.Modifier;
+import javax.lang.model.element.TypeElement;
+import javax.lang.model.element.VariableElement;
+import javax.lang.model.type.ArrayType;
+import javax.lang.model.type.DeclaredType;
+import javax.lang.model.type.PrimitiveType;
+import javax.lang.model.type.TypeKind;
+import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.ElementFilter;
 import javax.lang.model.util.Elements;
 import javax.lang.model.util.Types;
@@ -295,17 +311,15 @@ public class MetaGeneratorService {
         if (vType instanceof DeclaredType variableElementType) {
             type = getEntityType(variableElementType);
             typeElement = (TypeElement) variableElementType.asElement();
+        } else if (vType instanceof PrimitiveType primitiveType) {
+            type = new PrimitiveIntrospectedTypeInfo(getTypeName(primitiveType.getKind().name()), primitiveType);
         } else {
-            if (vType instanceof PrimitiveType primitiveType) {
-                type = new PrimitiveIntrospectedTypeInfo(getTypeName(primitiveType.getKind().name()), primitiveType);
-            } else {
-                var arrayName = arrayTypeName(vType);
-                if (arrayName == null) {
-                    throw new IllegalStateException("Unsupported type " + vType + " of " + fieldName
-                            + ": only primitive, declared and array-of-those types are supported");
-                }
-                type = new PrimitiveIntrospectedTypeInfo(arrayName, vType);
+            var arrayName = arrayTypeName(vType);
+            if (arrayName == null) {
+                throw new IllegalStateException("Unsupported type " + vType + " of " + fieldName
+                        + ": only primitive, declared and array-of-those types are supported");
             }
+            type = new PrimitiveIntrospectedTypeInfo(arrayName, vType);
         }
         //qualifiedName = getTypeName(qualifiedName)
         // var type = qualifiedName
