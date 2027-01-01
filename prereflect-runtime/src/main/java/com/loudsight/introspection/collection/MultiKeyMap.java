@@ -1,5 +1,7 @@
 package com.loudsight.introspection.collection;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -14,7 +16,7 @@ public class MultiKeyMap<K1, K2, V> {
         map.computeIfAbsent(key1, k -> new HashMap<>()).put(key2, value);
     }
 
-    public V get(K1 key1, K2 key2) {
+    public @Nullable V get(K1 key1, K2 key2) {
         Map<K2, V> innerMap = map.get(key1);
         if (innerMap != null) {
             return innerMap.get(key2);

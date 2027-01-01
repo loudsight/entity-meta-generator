@@ -1,9 +1,11 @@
 package com.loudsight.introspection.model;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import com.loudsight.introspection.annotation.RequiresScope;
+import org.jspecify.annotations.Nullable;
 
 
 /**
@@ -59,7 +61,7 @@ public record IntrospectedMethod<T, R>(String name,
          * @param params the parameters
          * @return the result
          */
-        R apply(T instance, Object... params);
+        @Nullable R apply(T instance, @Nullable Object... params);
     }
 
     /**
@@ -69,7 +71,7 @@ public record IntrospectedMethod<T, R>(String name,
     public Optional<String> scope() {
         return annotations.stream()
                 .filter(it -> RequiresScope.class.getName().equals(it.getName()))
-                .map(it -> (String) it.getProperties().get("value").getValue())
+                .map(it -> (String) Objects.requireNonNull(it.getProperties().get("value")).getValue())
                 .findFirst();
     }
 
@@ -81,7 +83,7 @@ public record IntrospectedMethod<T, R>(String name,
      * @throws IllegalArgumentException if the number of parameters is wrong
      * @throws ClassCastException if a parameter has the wrong class
      */
-    public R invoke(T instance, Object... params) {
+    public @Nullable R invoke(T instance, @Nullable Object... params) {
         if (params.length != parameters.size()) {
             throw new IllegalArgumentException(
                     name + " takes " + parameters.size() + " parameters, got " + params.length);

@@ -4,6 +4,7 @@ import java.lang.invoke.MethodType;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import com.loudsight.introspection.model.IntrospectedConstructor;
 import com.loudsight.introspection.model.IntrospectedField;
@@ -108,7 +109,7 @@ public final class IntrospectedInstantiator {
                 .forEach(e -> {
                     var fieldName = e.getKey();
                     var fieldValue = e.getValue();
-                    var field = fieldsMap.get(fieldName);
+                    var field = Objects.requireNonNull(fieldsMap.get(fieldName));
                     Object convertedValue;
                     if (field.isEnum() && fieldValue instanceof String enumName) {
                         convertedValue = convertEnumValue(field.typeClass(), enumName);
@@ -127,7 +128,7 @@ public final class IntrospectedInstantiator {
                 .filter(e -> fieldsMap.containsKey(e.getKey()) && fieldsMap.get(e.getKey()).setter() != null)
                 .filter(e -> !constructor.getParameters().stream().map(IntrospectedParameter::name).toList().contains(e.getKey()))
                 .forEach(e -> {
-                    var field = fieldsMap.get(e.getKey());
+                    var field = Objects.requireNonNull(fieldsMap.get(e.getKey()));
                     Object convertedValue;
                     if (field.isEnum() && e.getValue() instanceof String enumName) {
                         convertedValue = convertEnumValue(field.typeClass(), enumName);

@@ -1,6 +1,7 @@
 package com.loudsight.introspection;
 
 import com.loudsight.introspection.model.SchemaField;
+import org.jspecify.annotations.Nullable;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -45,7 +46,7 @@ public record Schema(
      * @param name the field name
      * @return the field, or null if not found
      */
-    public SchemaField getFieldByName(String name) {
+    public @Nullable SchemaField getFieldByName(String name) {
         return getFieldAsMap().get(name);
     }
 

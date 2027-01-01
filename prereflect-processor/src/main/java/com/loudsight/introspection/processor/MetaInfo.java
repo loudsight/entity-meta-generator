@@ -6,6 +6,7 @@ import com.loudsight.introspection.processor.model.IntrospectedConstructorInfo;
 import com.loudsight.introspection.processor.model.IntrospectedMethodInfo;
 import com.loudsight.introspection.processor.model.IntrospectedTypeInfo;
 import com.loudsight.introspection.processor.model.IntrospectedVariableInfo;
+import org.jspecify.annotations.Nullable;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -86,7 +87,7 @@ public class MetaInfo {
         );
     }
 
-    IntrospectedVariableInfo getFieldByName(String name) {
+    @Nullable IntrospectedVariableInfo getFieldByName(String name) {
         return getFieldMap().get(name);
     }
 

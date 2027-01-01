@@ -1,14 +1,15 @@
 package com.loudsight.introspection.fixtures.shapes;
 
 import com.loudsight.introspection.annotation.Introspect;
+import org.jspecify.annotations.Nullable;
 
 /** Fields without a {@code getX()} method. */
 @Introspect(clazz = AccessorShapes.class)
 public class AccessorShapes {
     private boolean active;
-    private Boolean visible;
+    private @Nullable Boolean visible;
     private String hidden = "secret";
-    public String open;
+    public @Nullable String open;
 
     public int hiddenLength() {
         return hidden.length();
@@ -22,11 +23,11 @@ public class AccessorShapes {
         this.active = active;
     }
 
-    public Boolean getVisible() {
+    public @Nullable Boolean getVisible() {
         return visible;
     }
 
-    public void setVisible(Boolean visible) {
+    public void setVisible(@Nullable Boolean visible) {
         this.visible = visible;
     }
 }

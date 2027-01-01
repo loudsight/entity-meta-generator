@@ -7,6 +7,7 @@ import com.loudsight.introspection.serialization.IntrospectedType;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public final class EnumIntrospectedTransform extends IntrospectedTransform<Object> {
 
@@ -25,7 +26,8 @@ public final class EnumIntrospectedTransform extends IntrospectedTransform<Objec
     @Override public void serializeValue( Object entity, List<Byte> bytes) {
         bytes.add(IntrospectedType.ENUM.getCode());
 
-        var meta = MetaRepository.getInstance().getMeta(entity.getClass());
+        var meta = Objects.requireNonNull(MetaRepository.getInstance().getMeta(entity.getClass()),
+                () -> "Unknown enum class: " + entity.getClass().getName());
 
         writeStr(meta.getTypeName(), bytes);
         writeStr(((Enum<?>)entity).name(), bytes);

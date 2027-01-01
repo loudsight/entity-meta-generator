@@ -21,7 +21,7 @@ public final class TypeConverters {
     private final Map<Class<Object>, TypeConverter<?, ?>> NO_CONVERTERS = new HashMap<>();
 
     private TypeConverters() {
-        register(Integer.class, Long.class, from -> from != null ? from.intValue() : null);
+        register(Integer.class, Long.class, Long::intValue);
         register(Class.class, String.class, JvmClassHelper::classForName);
         register(LocalDateTime.class, ZonedDateTime.class, LocalDateTime::from);
     }

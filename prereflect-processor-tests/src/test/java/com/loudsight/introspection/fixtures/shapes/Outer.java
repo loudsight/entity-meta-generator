@@ -1,18 +1,19 @@
 package com.loudsight.introspection.fixtures.shapes;
 
 import com.loudsight.introspection.annotation.Introspect;
+import org.jspecify.annotations.Nullable;
 
 public class Outer {
 
     @Introspect(clazz = Nested.class)
     public static class Nested {
-        private String name;
+        private @Nullable String name;
 
-        public String getName() {
+        public @Nullable String getName() {
             return name;
         }
 
-        public void setName(String name) {
+        public void setName(@Nullable String name) {
             this.name = name;
         }
     }

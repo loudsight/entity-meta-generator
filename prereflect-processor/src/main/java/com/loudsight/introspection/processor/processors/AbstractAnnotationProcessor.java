@@ -2,6 +2,7 @@ package com.loudsight.introspection.processor.processors;
 
 import com.loudsight.introspection.processor.exceptions.ClassGenerationException;
 import com.loudsight.introspection.processor.exceptions.BadAnnotationUsageException;
+import org.jspecify.annotations.Nullable;
 
 import javax.annotation.processing.AbstractProcessor;
 import javax.annotation.processing.RoundEnvironment;
@@ -41,7 +42,7 @@ public abstract class AbstractAnnotationProcessor<A extends Annotation, M> exten
         return false;
     }
 
-    private void printErrorMessage(String errorMessage, Element element) {
+    private void printErrorMessage(@Nullable String errorMessage, Element element) {
         this.processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR,
                 errorMessage != null ? errorMessage : "", element);
     }

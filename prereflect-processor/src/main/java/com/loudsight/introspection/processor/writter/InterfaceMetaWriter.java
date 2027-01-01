@@ -17,6 +17,7 @@ import com.squareup.javapoet.ParameterizedTypeName;
 import com.squareup.javapoet.TypeName;
 import com.squareup.javapoet.TypeSpec;
 import com.squareup.javapoet.WildcardTypeName;
+import org.jspecify.annotations.Nullable;
 
 import javax.annotation.processing.ProcessingEnvironment;
 import javax.lang.model.element.ElementKind;
@@ -141,7 +142,7 @@ public final class InterfaceMetaWriter {
         var declaredType = (DeclaredType) contract.asType();
         for (ExecutableElement method
                 : ElementFilter.methodsIn(processingEnv.getElementUtils().getAllMembers(contract))) {
-            var owner = (TypeElement) method.getEnclosingElement();
+            var owner = (TypeElement) Objects.requireNonNull(method.getEnclosingElement());
             if (method.getModifiers().contains(Modifier.STATIC)
                     || method.getModifiers().contains(Modifier.PRIVATE)
                     || owner.getKind() != ElementKind.INTERFACE) {
@@ -168,7 +169,7 @@ public final class InterfaceMetaWriter {
         return new ArrayList<>(bySignature.values());
     }
 
-    private static String scopeOf(ExecutableElement method) {
+    private static @Nullable String scopeOf(ExecutableElement method) {
         var scope = method.getAnnotation(RequiresScope.class);
         return scope == null ? null : scope.value();
     }

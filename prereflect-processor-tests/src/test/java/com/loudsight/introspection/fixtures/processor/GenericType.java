@@ -2,18 +2,20 @@ package com.loudsight.introspection.fixtures.processor;
 
 import com.loudsight.introspection.annotation.Introspect;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.Objects;
 
 @Introspect(clazz = GenericType.class)
 public class GenericType<T> {
 
-    private Class<Integer> klazz;
+    private @Nullable Class<Integer> klazz;
 
-    public Class<Integer> getKlazz() {
+    public @Nullable Class<Integer> getKlazz() {
         return klazz;
     }
 
-    public void setKlazz(Class<Integer> klazz) {
+    public void setKlazz(@Nullable Class<Integer> klazz) {
         this.klazz = klazz;
     }
 

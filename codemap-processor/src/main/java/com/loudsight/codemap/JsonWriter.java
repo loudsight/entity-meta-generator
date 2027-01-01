@@ -3,6 +3,7 @@ package com.loudsight.codemap;
 import com.loudsight.codemap.model.ClassSignature;
 import com.loudsight.codemap.model.FieldSignature;
 import com.loudsight.codemap.model.MethodSignature;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
@@ -89,7 +90,8 @@ final class JsonWriter {
         sb.append(indent).append("]");
     }
 
-    private static void appendField(StringBuilder sb, String indent, String key, String value, boolean trailingComma) {
+    private static void appendField(StringBuilder sb, String indent, String key, @Nullable String value,
+            boolean trailingComma) {
         sb.append(indent).append("\"").append(key).append("\": ");
         appendString(sb, value);
         sb.append(trailingComma ? ",\n" : "\n");
@@ -113,7 +115,7 @@ final class JsonWriter {
         sb.append("]");
     }
 
-    private static void appendString(StringBuilder sb, String value) {
+    private static void appendString(StringBuilder sb, @Nullable String value) {
         if (value == null) {
             sb.append("null");
             return;

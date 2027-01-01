@@ -1,5 +1,7 @@
 package com.loudsight.introspection.processor.model;
 
+import org.jspecify.annotations.Nullable;
+
 import javax.lang.model.element.TypeElement;
 import java.util.Collection;
 import java.util.List;
@@ -7,17 +9,17 @@ import java.util.List;
 public class IntrospectedVariableInfo {
     private final String name;
     private final IntrospectedTypeInfo type;
-    private final TypeElement typeElement;
+    private final @Nullable TypeElement typeElement;
     private final boolean isEnum;
     private final boolean isCollection;
     private final Collection<IntrospectedAnnotationInfo> annotations;
-    private String readExpression;
-    private String writeStatement;
+    private @Nullable String readExpression;
+    private @Nullable String writeStatement;
 
     public IntrospectedVariableInfo(
             String name,
             IntrospectedTypeInfo type,
-            TypeElement typeElement,
+            @Nullable TypeElement typeElement,
             boolean isEnum,
             boolean isCollection,
             Collection<IntrospectedAnnotationInfo> annotations
@@ -42,18 +44,18 @@ public class IntrospectedVariableInfo {
      * @param write the statement assigning {@code value}, or null to use the setter rule
      * @return the copy
      */
-    public IntrospectedVariableInfo withAccess(String read, String write) {
+    public IntrospectedVariableInfo withAccess(String read, @Nullable String write) {
         var copy = new IntrospectedVariableInfo(name, type, typeElement, isEnum, isCollection, annotations);
         copy.readExpression = read;
         copy.writeStatement = write;
         return copy;
     }
 
-    public String getReadExpression() {
+    public @Nullable String getReadExpression() {
         return readExpression;
     }
 
-    public String getWriteStatement() {
+    public @Nullable String getWriteStatement() {
         return writeStatement;
     }
 
@@ -65,7 +67,7 @@ public class IntrospectedVariableInfo {
         return type;
     }
 
-    public TypeElement getTypeElement() {
+    public @Nullable TypeElement getTypeElement() {
         return typeElement;
     }
 

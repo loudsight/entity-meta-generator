@@ -1,6 +1,7 @@
 package com.loudsight.introspection.fixtures.processor;
 
 import com.loudsight.introspection.annotation.Introspect;
+import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.Objects;
 
@@ -10,7 +11,7 @@ public class FakeClassNoDefaultConstructor {
     private double d;
     private String s;
     private List<String> strings;
-    private Object object;
+    private @Nullable Object object;
 
     public FakeClassNoDefaultConstructor(int i, double d, String s, List<String> strings) {
         this.i = i;
@@ -51,11 +52,11 @@ public class FakeClassNoDefaultConstructor {
         this.strings = strings;
     }
 
-    public Object getObject() {
+    public @Nullable Object getObject() {
         return object;
     }
 
-    public void setObject(Object object) {
+    public void setObject(@Nullable Object object) {
         this.object = object;
     }
 

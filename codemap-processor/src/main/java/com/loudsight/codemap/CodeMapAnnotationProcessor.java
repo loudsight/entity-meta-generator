@@ -4,6 +4,7 @@ import com.google.auto.service.AutoService;
 import com.loudsight.codemap.model.ClassSignature;
 import com.loudsight.codemap.model.FieldSignature;
 import com.loudsight.codemap.model.MethodSignature;
+import org.jspecify.annotations.Nullable;
 
 import javax.annotation.processing.AbstractProcessor;
 import javax.annotation.processing.Processor;
@@ -145,7 +146,7 @@ public final class CodeMapAnnotationProcessor extends AbstractProcessor {
                 value);
     }
 
-    private static String firstDocLine(String docComment) {
+    private static @Nullable String firstDocLine(@Nullable String docComment) {
         if (docComment == null) {
             return null;
         }

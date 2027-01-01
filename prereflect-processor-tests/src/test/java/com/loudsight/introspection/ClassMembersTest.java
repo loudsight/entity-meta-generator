@@ -5,13 +5,15 @@ import com.loudsight.introspection.fixtures.shapes.Annotated;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** {@code getMethods()} and {@code getAnnotations()} of a class. */
 public class ClassMembersTest {
 
-    private final Meta<Annotated> meta = MetaRepository.getInstance().getMeta(Annotated.class);
+    private final Meta<Annotated> meta =
+            Objects.requireNonNull(MetaRepository.getInstance().getMeta(Annotated.class));
 
     @Test
     public void listsPublicMethodsItCanRepresent() {
@@ -36,9 +38,9 @@ public class ClassMembersTest {
                 .orElseThrow()
                 .getProperties();
 
-        assertEquals(List.of("a", "b"), tags.get("value").getValue());
-        assertEquals("java.lang.String", tags.get("type").getValue());
-        assertEquals("HIGH", tags.get("level").getValue());
-        assertEquals(2L, tags.get("weight").getValue());
+        assertEquals(List.of("a", "b"), Objects.requireNonNull(tags.get("value")).getValue());
+        assertEquals("java.lang.String", Objects.requireNonNull(tags.get("type")).getValue());
+        assertEquals("HIGH", Objects.requireNonNull(tags.get("level")).getValue());
+        assertEquals(2L, Objects.requireNonNull(tags.get("weight")).getValue());
     }
 }

@@ -7,6 +7,7 @@ import java.util.function.Function;
 import com.loudsight.introspection.annotation.Id;
 import com.loudsight.introspection.annotation.Transient;
 import com.loudsight.useful.helper.ClassHelper;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Record representing a field of an entity.
@@ -23,7 +24,7 @@ public record IntrospectedField<E, T> (
         SchemaField schemaField,
         Class<T> typeClass,
         Collection<IntrospectedAnnotation> annotations,
-        @Transient Function<E, T> getter,
+        @Transient Function<E, @Nullable T> getter,
         @Transient Setter<E, T> setter) {
 
     // Canonical constructor - defensively copies annotations so a caller holding the original
@@ -56,7 +57,7 @@ public record IntrospectedField<E, T> (
                        boolean isEnum,
                        boolean isCollection,
                        Collection<IntrospectedAnnotation> annotations,
-                       Function<E, T> getter,
+                       Function<E, @Nullable T> getter,
                        Setter<E, T> setter) {
         this(
                 new SchemaField(
@@ -88,9 +89,9 @@ public record IntrospectedField<E, T> (
     /**
      * Gets the field value from an entity.
      * @param entity the entity
-     * @return the field value
+     * @return the field value, which may be null
      */
-    public T get(E entity) {
+    public @Nullable T get(E entity) {
         return getter.apply(entity);
     }
 
@@ -99,7 +100,7 @@ public record IntrospectedField<E, T> (
      * @param entity the entity
      * @param value the value to set
      */
-    public void set(E entity, Object value) {
+    public void set(E entity, @Nullable Object value) {
         setter.apply(entity, ClassHelper.uncheckedCast(value));
     }
 

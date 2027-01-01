@@ -6,6 +6,7 @@ import com.loudsight.introspection.model.IntrospectedTypeRef;
 import com.loudsight.introspection.fixtures.processor.SampleContract;
 import com.loudsight.introspection.fixtures.processor.SampleContractMeta;
 import com.loudsight.introspection.fixtures.processor.SimpleRecord;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -39,7 +40,7 @@ class InterfaceMetaGenerationTest {
         private final List<Object> calls = new ArrayList<>();
 
         @Override
-        public SimpleRecord find(String id) {
+        public @Nullable SimpleRecord find(String id) {
             calls.add(id);
             return null;
         }

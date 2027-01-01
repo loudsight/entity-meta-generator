@@ -1,15 +1,17 @@
 package com.loudsight.codemap.model;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.List;
 
 public record ClassSignature(
         String packageName,
         String simpleName,
         String kind,
-        String superclass,
+        @Nullable String superclass,
         List<String> interfaces,
         List<String> classAnnotations,
-        String javadocSummary,
+        @Nullable String javadocSummary,
         List<MethodSignature> methods,
         List<FieldSignature> constants) {
 

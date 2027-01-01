@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -35,7 +36,7 @@ public class ReadmeQuickStartTest {
         while (matcher.find()) {
             blocks.put(matcher.group(1), matcher.group(2));
         }
-        String expected = blocks.remove("output");
+        String expected = Objects.requireNonNull(blocks.remove("output"), "README has no output block");
 
         var classes = Files.createDirectory(directory.resolve("classes"));
         var arguments = new ArrayList<>(List.of("-proc:full", "-d", classes.toString(),

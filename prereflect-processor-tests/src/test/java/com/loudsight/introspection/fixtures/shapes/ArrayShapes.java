@@ -1,33 +1,34 @@
 package com.loudsight.introspection.fixtures.shapes;
 
 import com.loudsight.introspection.annotation.Introspect;
+import org.jspecify.annotations.Nullable;
 
 @Introspect(clazz = ArrayShapes.class)
 public class ArrayShapes {
-    private int[] numbers;
-    private String[][] grid;
+    private int @Nullable [] numbers;
+    private String @Nullable [][] grid;
 
     public ArrayShapes() {
         // used by the generated Meta when no other constructor matches
     }
 
-    public ArrayShapes(int[] numbers) {
+    public ArrayShapes(int @Nullable [] numbers) {
         this.numbers = numbers;
     }
 
-    public int[] getNumbers() {
+    public int @Nullable [] getNumbers() {
         return numbers;
     }
 
-    public void setNumbers(int[] numbers) {
+    public void setNumbers(int @Nullable [] numbers) {
         this.numbers = numbers;
     }
 
-    public String[][] getGrid() {
+    public String @Nullable [][] getGrid() {
         return grid;
     }
 
-    public void setGrid(String[][] grid) {
+    public void setGrid(String @Nullable [][] grid) {
         this.grid = grid;
     }
 

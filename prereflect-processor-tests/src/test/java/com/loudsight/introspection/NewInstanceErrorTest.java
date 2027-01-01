@@ -5,6 +5,7 @@ import com.loudsight.introspection.fixtures.shapes.Outer;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,10 +14,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class NewInstanceErrorTest {
 
     private static void assertFails(Class<?> type, Map<?, ?> values, String... expected) {
-        var meta = MetaRepository.getInstance().getMeta(type);
+        var meta = Objects.requireNonNull(MetaRepository.getInstance().getMeta(type));
         @SuppressWarnings("unchecked")
         var fields = (Map<String, ?>) values;
-        var message = assertThrows(ClassCastException.class, () -> meta.newInstance(fields)).getMessage();
+        var message = Objects.requireNonNull(
+                assertThrows(ClassCastException.class, () -> meta.newInstance(fields)).getMessage());
         for (String part : expected) {
             assertTrue(message.contains(part), message);
         }
